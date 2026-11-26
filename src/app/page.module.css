@@ -2282,7 +2282,6 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: clamp(18px, 4vw, 64px);
 }
 
 .memoirModalBackdrop {
@@ -2295,14 +2294,21 @@
   transition: opacity var(--dialog-enter) var(--dialog-ease-enter);
 }
 
+.memoirModalPanel,
+.memoirModalImageFrame {
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+
 .memoirModalPanel {
   position: relative;
   z-index: 1;
   display: grid;
   width: min(1120px, 94vw);
-  max-height: 90vh;
+  grid-template-areas: 'photo copy';
   grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr);
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
   opacity: 1;
   transform: none;
   background: var(--paper);
@@ -2310,6 +2316,11 @@
   transition:
     opacity var(--dialog-enter) var(--dialog-ease-enter),
     transform var(--dialog-enter) var(--dialog-ease-enter);
+}
+
+.memoirModalPanel:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
 }
 
 /*
@@ -2343,14 +2354,18 @@
 }
 
 .memoirModalClose {
-  position: absolute;
+  position: sticky;
   top: 18px;
-  right: 18px;
   z-index: 4;
   display: grid;
   width: 40px;
   height: 40px;
+  grid-column: -2 / -1;
+  grid-row: 1 / -1;
+  align-self: start;
+  justify-self: end;
   place-items: center;
+  margin: 18px 18px 0 0;
   border: 1px solid rgba(31, 28, 24, .2);
   border-radius: 50%;
   background: rgba(244, 239, 231, .9);
@@ -2368,9 +2383,20 @@
   transform: rotate(6deg);
 }
 
+.memoirModalImageFrame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100%;
+  min-height: min(72vh, 720px);
+  min-height: min(72dvh, 720px);
+  grid-area: photo;
+  align-self: start;
+}
+
 .memoirModalImage {
   position: relative;
-  min-height: min(72vh, 720px);
+  overflow: hidden;
   background: #211d18;
 }
 
@@ -2429,9 +2455,11 @@
 
 .memoirModalCopy {
   display: flex;
+  grid-area: copy;
   flex-direction: column;
   justify-content: center;
   padding: clamp(42px, 5vw, 76px);
+  overflow-wrap: anywhere;
 }
 
 .memoirModalCopy > span {
@@ -2503,6 +2531,36 @@
 
 .memoirModalActions a {
   margin-top: 0;
+}
+
+@media (max-width: 800px) {
+  .memoirModal {
+    padding: 12px;
+  }
+
+  .memoirModalPanel {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    grid-template-areas: 'photo' 'copy';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .memoirModalImageFrame {
+    position: relative;
+    height: auto;
+    min-height: 42vh;
+    min-height: 42dvh;
+    max-height: none;
+  }
+
+  .memoirModalCopy {
+    padding: 30px 22px 34px;
+  }
+
+  .memoirModalCopy h3 {
+    font-size: clamp(2.375rem, 12vw, 3.375rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4544,23 +4602,6 @@
     max-width: 13ch;
     font-size: clamp(3.125rem, 14vw, 4.5rem);
   }
-  .memoirModalPanel {
-    max-height: 92vh;
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-  }
-
-  .memoirModalImage {
-    min-height: 46vh;
-  }
-
-  .memoirModalCopy {
-    padding: 34px 26px 38px;
-  }
-
-  .memoirModalCopy h3 {
-    font-size: clamp(2.375rem, 12vw, 3.375rem);
-  }
 
   .practiceIntro > p,
   .practiceGrid article > p,
@@ -5076,23 +5117,6 @@
     padding: 0;
     font-size: 0.6875rem;
     line-height: 1.6;
-  }
-
-  .memoirModal {
-    padding: 12px;
-  }
-
-  .memoirModalPanel {
-    width: 100%;
-    max-height: calc(100dvh - 24px);
-  }
-
-  .memoirModalImage {
-    min-height: 42dvh;
-  }
-
-  .memoirModalCopy {
-    padding: 30px 22px 34px;
   }
 
   .videos {

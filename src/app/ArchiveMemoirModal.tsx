@@ -12,7 +12,6 @@ import {
 } from './archiveShared'
 import { useDialogMotion } from './useDialogMotion'
 import styles from './page.module.css'
-import mobileModalStyles from './archiveModalMobile.module.css'
 
 export type ArchiveMemoirModalHandle = {
   /** `thumbSrc` is the card's already-loaded thumbnail, shown until the full photo arrives. */
@@ -78,16 +77,10 @@ function MemoirDialog({
       ? [{ label: 'Watch performance video', href: engagement.videoLink }]
       : []),
   ]
-  const hasScrollableCopy = resources.length > 3 || engagement.scrollableCopy === true
-
   return (
     <div
       ref={dialogRef}
-      className={[
-        styles.memoirModal,
-        hasScrollableCopy ? mobileModalStyles.scrollableClose : '',
-        isClosing ? styles.memoirModalClosing : '',
-      ].filter(Boolean).join(' ')}
+      className={`${styles.memoirModal} ${isClosing ? styles.memoirModalClosing : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="memoir-modal-title"
@@ -99,56 +92,54 @@ function MemoirDialog({
         tabIndex={-1}
         aria-label="Close memory"
       />
-      <div className={styles.memoirModalPanel}>
+      <div className={styles.memoirModalPanel} role="region" aria-label="Activity details" tabIndex={0}>
         <button
           type="button"
-          className={`${styles.memoirModalClose} ${hasScrollableCopy ? mobileModalStyles.closeButton : ''}`}
+          className={styles.memoirModalClose}
           ref={closeButtonRef}
           onClick={close}
           aria-label="Close memory"
         >
           <X size={19} />
         </button>
-        <div
-          className={`${styles.memoirModalImage} ${isWide ? styles.memoirModalImageWide : ''} ${hasScrollableCopy && isWide ? mobileModalStyles.clipWideImage : ''}`}
-        >
-          {isWide && thumbSrc && (
-            // The backdrop is blurred to a wash, so the small thumbnail is all it needs.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={thumbSrc}
-              alt=""
-              aria-hidden="true"
-              className={styles.memoirModalImageBackdrop}
+        <div className={styles.memoirModalImageFrame}>
+          <div className={`${styles.memoirModalImage} ${isWide ? styles.memoirModalImageWide : ''}`}>
+            {isWide && thumbSrc && (
+              // The backdrop is blurred to a wash, so the small thumbnail is all it needs.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={thumbSrc}
+                alt=""
+                aria-hidden="true"
+                className={styles.memoirModalImageBackdrop}
+              />
+            )}
+            {thumbSrc && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={thumbSrc}
+                alt=""
+                aria-hidden="true"
+                className={styles.memoirModalImageThumb}
+              />
+            )}
+            <Image
+              ref={(image) => {
+                if (image?.complete && image.naturalWidth > 0) setPhotoReady(true)
+              }}
+              src={engagement.images[0]}
+              alt={engagement.imageAlt ?? engagement.event}
+              fill
+              sizes={MEMOIR_MODAL_SIZES}
+              loading="eager"
+              decoding="sync"
+              data-ready={photoReady ? '' : undefined}
+              className={styles.memoirModalPhoto}
+              onLoad={() => setPhotoReady(true)}
             />
-          )}
-          {thumbSrc && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={thumbSrc}
-              alt=""
-              aria-hidden="true"
-              className={styles.memoirModalImageThumb}
-            />
-          )}
-          <Image
-            ref={(image) => {
-              if (image?.complete && image.naturalWidth > 0) setPhotoReady(true)
-            }}
-            src={engagement.images[0]}
-            alt={engagement.imageAlt ?? engagement.event}
-            fill
-            sizes={MEMOIR_MODAL_SIZES}
-            loading="eager"
-            decoding="sync"
-            data-ready={photoReady ? '' : undefined}
-            className={styles.memoirModalPhoto}
-            onLoad={() => setPhotoReady(true)}
-          />
+          </div>
         </div>
-        <div
-          className={`${styles.memoirModalCopy} ${hasScrollableCopy ? mobileModalStyles.scrollableCopy : ''}`}
-        >
+        <div className={styles.memoirModalCopy}>
           <span>
             {formatEngagementDate(engagement.date)} · {engagement.tags.join(' · ')}
           </span>

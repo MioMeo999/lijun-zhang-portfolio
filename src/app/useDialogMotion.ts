@@ -111,7 +111,8 @@ export function useDialogMotion<T>() {
         first.focus({ preventScroll: true })
       } else if (event.shiftKey && active === first) {
         event.preventDefault()
-        last.focus({ preventScroll: true })
+        // The last control may be below the fold inside a scrollable dialog.
+        last.focus()
       } else if (!event.shiftKey && active === last) {
         event.preventDefault()
         first.focus({ preventScroll: true })
