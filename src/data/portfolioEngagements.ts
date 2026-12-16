@@ -1,4 +1,5 @@
 import type { Performance } from '@/types'
+import { cultureUnboxed } from './cultureUnboxed'
 
 export type ArchiveEngagementModalCopy = {
   subtitle: string
@@ -13,6 +14,7 @@ export type ArchiveEngagementResource = {
 export type ArchiveEngagement = Omit<Performance, 'description' | 'link'> & {
   link: string
   linkLabel?: string
+  storyHref?: string
   imageAlt?: string
   videoLink?: string
   externalResources?: ArchiveEngagementResource[]
@@ -20,6 +22,7 @@ export type ArchiveEngagement = Omit<Performance, 'description' | 'link'> & {
 }
 
 export const engagementArchive: ArchiveEngagement[] = [
+  cultureUnboxed,
   {
     id: 'echoes-of-the-steppe-2026',
     date: '2026-11-12',

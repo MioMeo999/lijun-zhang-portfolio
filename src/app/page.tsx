@@ -255,6 +255,37 @@ export default function InkResonancePage() {
     const isWide = wideArchiveImages.has(item.images[0])
     const isTall = tallArchiveImages.has(item.images[0])
     const warmModalPhoto = () => preloadMemoirImage(item.images[0])
+    const openDetails = (trigger: HTMLButtonElement) => {
+      openMemoir(item, trigger.closest('article'), trigger)
+    }
+    const photo = (
+      <>
+        <Image
+          src={item.images[0]}
+          alt={item.imageAlt ?? item.event}
+          fill
+          sizes="(max-width: 560px) 88vw, (max-width: 800px) 48vw, (max-width: 1050px) 42vw, 31vw"
+          loading="lazy"
+          style={{ objectPosition: archiveImagePositions[item.id] ?? 'center' }}
+        />
+        <span className={styles.archiveReportCue}>
+          {item.storyHref ? 'Read the story' : 'Open details'} <ArrowUpRight size={12} />
+        </span>
+      </>
+    )
+    const caption = (
+      <>
+        <span className={styles.archiveMemoirMeta}>
+          <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
+          <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        </span>
+        <span className={styles.archiveMemoirType}>{item.tags.join(' · ')}</span>
+        <strong>{item.event}</strong>
+        <span className={styles.archiveMemoirLocation}>
+          <MapPin size={12} />{item.venue}
+        </span>
+      </>
+    )
 
     return (
       <article
@@ -269,53 +300,47 @@ export default function InkResonancePage() {
         ].filter(Boolean).join(' ')}
         key={item.id}
         data-reveal="visual"
-        onPointerEnter={warmModalPhoto}
-        onPointerDown={warmModalPhoto}
-        onFocus={warmModalPhoto}
-        onClick={(event) => {
+        onPointerEnter={item.storyHref ? undefined : warmModalPhoto}
+        onPointerDown={item.storyHref ? undefined : warmModalPhoto}
+        onFocus={item.storyHref ? undefined : warmModalPhoto}
+        onClick={item.storyHref ? undefined : (event) => {
           if (event.target instanceof Element && event.target.closest('button')) return
           openMemoir(item, event.currentTarget)
         }}
       >
         <span className={styles.archiveMemoirPin} aria-hidden="true" />
-        <button
-          type="button"
-          className={styles.archiveMemoirPhoto}
-          aria-label={`Open details for ${item.event}`}
-          onClick={(event) => {
-            openMemoir(item, event.currentTarget.closest('article'), event.currentTarget)
-          }}
-        >
-          <Image
-            src={item.images[0]}
-            alt={item.imageAlt ?? item.event}
-            fill
-            sizes="(max-width: 560px) 88vw, (max-width: 800px) 48vw, (max-width: 1050px) 42vw, 31vw"
-            loading="lazy"
-            style={{ objectPosition: archiveImagePositions[item.id] ?? 'center' }}
-          />
-          <span className={styles.archiveReportCue}>
-            Open details <ArrowUpRight size={12} />
-          </span>
-        </button>
-        <button
-          type="button"
-          className={styles.archiveMemoirCaption}
-          onClick={(event) => {
-            openMemoir(item, event.currentTarget.closest('article'), event.currentTarget)
-          }}
-          aria-label={`Open details for ${item.event}`}
-        >
-          <span className={styles.archiveMemoirMeta}>
-            <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
-            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-          </span>
-          <span className={styles.archiveMemoirType}>{item.tags.join(' · ')}</span>
-          <strong>{item.event}</strong>
-          <span className={styles.archiveMemoirLocation}>
-            <MapPin size={12} />{item.venue}
-          </span>
-        </button>
+        {item.storyHref ? (
+          <a
+            href={item.storyHref}
+            className={styles.archiveStoryLink}
+            aria-label={`Read the story of ${item.event}`}
+          >
+            <span className={styles.archiveMemoirPhoto}>{photo}</span>
+            <span className={styles.archiveMemoirCaption}>
+              {caption}
+              <span className={styles.archiveStoryAction}>Read the story <ArrowUpRight size={13} /></span>
+            </span>
+          </a>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={styles.archiveMemoirPhoto}
+              aria-label={`Open details for ${item.event}`}
+              onClick={(event) => openDetails(event.currentTarget)}
+            >
+              {photo}
+            </button>
+            <button
+              type="button"
+              className={styles.archiveMemoirCaption}
+              aria-label={`Open details for ${item.event}`}
+              onClick={(event) => openDetails(event.currentTarget)}
+            >
+              {caption}
+            </button>
+          </>
+        )}
       </article>
     )
   }

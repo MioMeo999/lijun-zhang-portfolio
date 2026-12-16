@@ -2111,6 +2111,26 @@
   letter-spacing: .17em;
 }
 
+.archiveStoryLink {
+  display: block;
+}
+
+.archiveStoryLink:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 6px;
+}
+
+.archiveStoryAction {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  border-bottom: 1px solid currentColor;
+  color: var(--red);
+  font-weight: 500;
+  font-size: .78rem;
+}
+
 .archiveMemoirMeta time {
   color: var(--red);
   font-weight: 600;
