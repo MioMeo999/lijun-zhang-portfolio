@@ -2,7 +2,7 @@
   "name": "ink-resonance-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "Ink & Resonance — the portfolio of Guzheng artist, researcher, and cultural connector Lijun Zhang.",
+  "description": "Ink & Resonance — the portfolio of cultural practitioner, intercultural facilitator and guzheng artist Lijun Zhang.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

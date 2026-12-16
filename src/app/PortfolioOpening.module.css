@@ -1,0 +1,582 @@
+.hero,
+.work,
+.research,
+.heading {
+  scroll-margin-top: 98px;
+}
+
+.hero,
+.work,
+.feature {
+  width: min(86%, 1380px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 7%;
+  align-items: center;
+  padding-block: clamp(68px, 6vw, 104px);
+}
+
+.hero p,
+.hero h1,
+.work h2,
+.feature :is(h2, h3, p, figure) {
+  margin: 0;
+}
+
+.hero h1,
+.roles em,
+.heading h2,
+.copy :is(h2, h3) {
+  font: 300 clamp(3rem, 4.7vw, 5.25rem)/1 var(--font-display), Georgia, serif;
+  letter-spacing: -.045em;
+}
+
+.location,
+.roles span,
+.label,
+.link,
+.actions > a:first-child {
+  font: 500 clamp(.6875rem, .84vw, .8125rem)/1.55 var(--font-sans), sans-serif;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.location,
+.label,
+.roles em,
+.copy h2 em {
+  color: var(--red);
+}
+
+.hero h1 {
+  margin: .18em 0 .09em -.025em;
+  font-size: min(8.5vw, 8.5rem);
+  letter-spacing: -.055em;
+}
+
+.roles em {
+  display: block;
+  margin-bottom: .38em;
+  font-size: min(3.75vw, 3.8rem);
+  font-style: italic;
+  letter-spacing: -.035em;
+}
+
+.roles span {
+  display: inline-block;
+  font-size: clamp(.6875rem, .91vw, .9rem);
+  letter-spacing: .13em;
+}
+
+.roles span + span::before {
+  display: inline-block;
+  margin: 0 .95em 0 .62em;
+  width: .32em;
+  height: .32em;
+  vertical-align: .22em;
+  border-radius: 50%;
+  background: var(--red);
+  content: '';
+}
+
+.hero .statement,
+.copy > p:not(.label) {
+  max-width: 46ch;
+  color: var(--ink-soft);
+  font: 400 clamp(1rem, 1.23vw, 1.25rem)/1.65 var(--font-body), Arial, sans-serif;
+  text-wrap: pretty;
+}
+
+.hero .statement {
+  margin-top: clamp(24px, 2.3vw, 38px);
+  border-top: 1px solid #c8c0b2;
+  padding-top: clamp(20px, 1.9vw, 34px);
+}
+
+.actions,
+.link,
+.actions > a {
+  display: flex;
+  align-items: center;
+}
+
+.actions {
+  flex-wrap: wrap;
+  gap: 12px clamp(22px, 2.5vw, 44px);
+  margin-top: clamp(24px, 2.4vw, 40px);
+}
+
+.intro .actions > a:first-child {
+  min-height: 51px;
+  gap: 21px;
+  background: var(--ink);
+  padding: 12px 22px;
+  color: var(--paper);
+  transition: background var(--hover) var(--ease-out);
+}
+
+.intro .actions > a:first-child:hover {
+  background: var(--red);
+}
+
+.link {
+  position: relative;
+  width: fit-content;
+  gap: 12px;
+  border-bottom: 1px solid currentColor;
+  padding-block: 11px;
+  transition: color var(--hover) ease;
+}
+
+.link svg {
+  flex: none;
+}
+
+a.link:hover,
+a.link:focus-visible {
+  color: var(--red);
+}
+
+.hero a:focus-visible,
+.work a:focus-visible,
+.research a:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 5px;
+}
+
+.portrait {
+  position: relative;
+  width: min(100%, 520px, max(380px, 55svh));
+  justify-self: center;
+  isolation: isolate;
+}
+
+.portrait::before,
+.portrait::after {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: '';
+}
+
+.portrait::before {
+  width: 57%;
+  right: 5%;
+  top: -8%;
+  background: var(--paper-deep);
+}
+
+.portrait::after {
+  width: 24%;
+  right: -8%;
+  top: 42%;
+  background: var(--red);
+}
+
+.portrait > div {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5 / 6;
+  mask-image: radial-gradient(ellipse 85% 82% at 50% 47%, black 56%, #000d 70%, transparent 94%);
+}
+
+.portrait img,
+.feature img {
+  object-fit: cover;
+}
+
+.portrait img {
+  object-position: 50% 42%;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  padding-block: clamp(22px, 2vw, 36px);
+  border-block: 1px solid #c8c0b2;
+}
+
+.number {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--red);
+  font-size: .6875rem;
+}
+
+.heading h2 {
+  margin-right: auto;
+  font-size: clamp(2.5rem, 4vw, 4.5rem);
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: 43fr 49fr;
+  align-items: center;
+  gap: 8%;
+  padding-block: clamp(62px, 6vw, 108px);
+}
+
+.work .feature {
+  width: 92%;
+}
+
+.work .feature + .feature {
+  border-top: 1px solid #c8c0b2;
+  grid-template-columns: 45fr 47fr;
+}
+
+.work .feature + .feature figure {
+  order: 2;
+}
+
+.feature img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+.feature + .feature img {
+  aspect-ratio: 5 / 4;
+}
+
+.feature figcaption {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font: 400 .875rem/1.5 var(--font-body), Arial, sans-serif;
+  text-wrap: balance;
+}
+
+.feature figcaption::before {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  margin: 0 12px .28em 0;
+  background: var(--red);
+  content: '';
+}
+
+.copy :is(h2, h3) {
+  margin-block: 18px 24px;
+  text-wrap: balance;
+}
+
+.copy p + p {
+  margin-top: 14px;
+}
+
+.copy > .link {
+  margin-top: 22px;
+}
+
+.research {
+  background: #ebe4d9;
+}
+
+.research .feature {
+  grid-template-columns: 51fr 41fr;
+}
+
+.research img {
+  aspect-ratio: 6 / 5;
+  object-position: 50% 69%;
+}
+
+.copy h2 em {
+  display: block;
+  font-weight: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro > *,
+  .portrait {
+    animation: arrive var(--enter) var(--ease-out) both;
+  }
+
+  .intro h1 { animation-delay: var(--step); }
+  .roles { animation-delay: calc(2 * var(--step)); }
+  .portrait { animation-delay: calc(3 * var(--step)); }
+  .statement { animation-delay: calc(4 * var(--step)); }
+  .intro .actions { animation-delay: calc(5 * var(--step)); }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.cover {
+  display: block;
+  overflow: hidden;
+  position: relative;
+  background: var(--paper-deep);
+}
+
+.cover:focus-visible > span {
+  opacity: 1;
+}
+
+.cover > span {
+  display: grid;
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.link::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  content: '';
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.link:is(:hover, :focus-visible)::after,
+.feature:has(.cover:hover) .copy > .link::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cover:hover > span,
+  .feature:has(.copy > .link:hover) .cover > span {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link::after,
+  .actions svg,
+  .copy > .link svg,
+  .cover > span {
+    transition: transform var(--hover-slow) var(--ease-out), opacity var(--hover) ease;
+  }
+
+  .cover img {
+    transition: transform .65s var(--ease-out);
+  }
+
+  .cover > span {
+    transform: translate(-4px, 4px);
+  }
+
+  .intro .actions > a:first-child:is(:hover, :focus-visible) svg {
+    transform: translateY(2px);
+  }
+
+  .copy .link:is(:hover, :focus-visible) svg,
+  .feature:has(.cover:hover) .copy > .link svg {
+    transform: translate(3px, -3px);
+  }
+
+  .feature figure[data-in]:not([data-instant], [data-done]) figcaption::before {
+    transform-origin: left;
+    animation: drawRule .6s var(--ease-out) both;
+    animation-delay: calc(var(--enter-delay, 0ms) + .15s);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cover:hover img,
+    .feature:has(.copy > .link:hover) .cover img {
+      transform: scale(1.025);
+    }
+
+    .cover:hover > span,
+    .feature:has(.copy > .link:hover) .cover > span {
+      transform: translate(0);
+    }
+  }
+}
+
+@keyframes drawRule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (max-width: 1040px) {
+  .hero,
+  .work,
+  .feature {
+    width: 89%;
+    gap: 5%;
+  }
+
+  .hero {
+    grid-template-columns: 54fr 41fr;
+  }
+
+  .work .feature {
+    width: 100%;
+  }
+
+  .intro .actions > a:first-child {
+    gap: 12px;
+    padding: 12px 15px;
+  }
+
+  .copy h2 {
+    font-size: 4.9vw;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero,
+  .work,
+  .research,
+  .heading {
+    scroll-margin-top: 78px;
+  }
+
+  .hero,
+  .feature {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+    padding-block: 46px;
+  }
+
+  .hero {
+    gap: 0;
+    padding-top: 25px;
+  }
+
+  .intro {
+    display: contents;
+  }
+
+  .intro > * {
+    order: 1;
+  }
+
+  .intro .statement,
+  .intro .actions {
+    order: 3;
+  }
+
+  .hero h1 {
+    font-size: min(18vw, 7rem);
+  }
+
+  .roles em {
+    font-size: min(9vw, 3.6rem);
+    margin-bottom: .26em;
+  }
+
+  .roles span,
+  .link,
+  .actions > a:first-child {
+    font-size: clamp(.625rem, 2.7vw, .75rem);
+    letter-spacing: .1em;
+  }
+
+  .hero .statement {
+    margin-top: 16px;
+    border: 0;
+    padding-top: 0;
+    max-width: 52ch;
+  }
+
+  .actions {
+    margin-top: 18px;
+    column-gap: 18px;
+  }
+
+  .portrait {
+    order: 2;
+    width: min(94%, 460px);
+    margin: clamp(28px, 7vw, 42px) auto 0 0;
+  }
+
+  .portrait > div {
+    aspect-ratio: 1 / 1.04;
+    mask-image: radial-gradient(ellipse 90% 88% at 50% 48%, black 52%, #000e 68%, transparent 94%);
+  }
+
+  .portrait img {
+    object-position: 50% 29%;
+  }
+
+  .number {
+    display: none;
+  }
+
+  .heading {
+    column-gap: 12px;
+  }
+
+  .heading h2 {
+    font-size: clamp(2rem, 8.6vw, 3.25rem);
+  }
+
+  .work .feature + .feature figure {
+    order: 0;
+  }
+
+  .feature img {
+    aspect-ratio: 6 / 5;
+    object-position: 50% 52%;
+  }
+
+  .feature figcaption {
+    font-size: .8rem;
+    margin-top: 10px;
+  }
+
+  .copy :is(h2, h3) {
+    font-size: clamp(2.25rem, 10.4vw, 4rem);
+    margin-block: 12px 17px;
+  }
+
+  .copy > .link {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .heading h2 {
+    font-size: 8.65vw;
+  }
+
+  .actions {
+    column-gap: 10px;
+  }
+
+  .intro .actions > a:first-child {
+    gap: 7px;
+    padding-inline: 10px;
+  }
+
+  .link {
+    gap: 6px;
+  }
+
+  .roles span + span::before {
+    margin-inline: .25em .55em;
+  }
+}

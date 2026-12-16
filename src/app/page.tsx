@@ -10,17 +10,13 @@ import {
 } from 'react'
 import Image from 'next/image'
 import {
-  ArrowDown,
   ArrowUpRight,
-  BookOpen,
   CalendarDays,
   createLucideIcon,
   Mail,
   MapPin,
   Menu,
-  Music2,
   Play,
-  Users,
   X,
 } from 'lucide-react'
 import {
@@ -31,6 +27,7 @@ import { engagementArchive } from '@/data/portfolioEngagements'
 import styles from './page.module.css'
 import { ArchiveMemoirModal, type ArchiveMemoirModalHandle } from './ArchiveMemoirModal'
 import { PressVideoModal, type PressVideoModalHandle } from './PressVideoModal'
+import { PortfolioOpening } from './PortfolioOpening'
 import { ContactQrCodes } from './ContactQrCodes'
 import {
   formatEngagementDate,
@@ -65,9 +62,6 @@ const socialProfiles = [
   },
 ]
 
-const researchReportUrl =
-  'https://www.healthybuildingsnetwork.org/blog/sonic-belonging.html'
-
 const sortedEngagements = [...engagementArchive].sort(
   (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 )
@@ -85,10 +79,10 @@ const archiveDateRange = archiveStart && archiveEnd
   : ''
 
 const navItems = [
-  { href: '#practice', label: 'Approach' },
+  { href: '#practice', label: 'Selected work' },
   { href: '#research', label: 'Research' },
-  { href: '#archive', label: 'Engagements' },
-  { href: '#videos', label: 'Watch' },
+  { href: '#archive', label: 'Archive' },
+  { href: '#videos', label: 'Music' },
   { href: '#media', label: 'Press' },
 ]
 
@@ -171,42 +165,18 @@ const archiveMobileWideIds = new Set([
 ])
 
 const archiveImagePositions: Record<string, string> = {
+  'culture-unboxed-2026': 'center 20%',
   'dragon-boat-festival-2026': 'center 44%',
   'summer-celebration-2026': 'center 46%',
-  'sonic-belonging-2026': 'center 30%',
+  'sonic-belonging-2026': 'center 70%',
+  'manchester-mid-autumn-2026': '36% center',
+  'york-new-student-welcome-2026': '43% center',
   '19': 'center 30%',
   '6': 'center 42%',
   '8': 'center 42%',
   '9': 'center 30%',
   '12': 'center 44%',
   '13': 'center 28%',
-}
-
-function ModernImage({
-  src,
-  alt,
-  className = '',
-  sizes,
-  priority = false,
-}: {
-  src: string
-  alt: string
-  className?: string
-  sizes: string
-  priority?: boolean
-}) {
-  return (
-    <div className={`${styles.modernImage} ${className}`}>
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes={sizes}
-        {...(priority ? { priority: true } : { loading: 'eager' as const })}
-      />
-      <span className={styles.imageSignal} aria-hidden="true" />
-    </div>
-  )
 }
 
 export default function InkResonancePage() {
@@ -226,11 +196,10 @@ export default function InkResonancePage() {
   const featuredVideos = performanceVideos.filter((video) => video.featured)
   const additionalVideos = performanceVideos.filter((video) => !video.featured)
   const openMemoir = useCallback(
-    (item: (typeof engagementArchive)[number], card: HTMLElement | null, trigger?: HTMLElement | null) => {
+    (item: (typeof engagementArchive)[number], trigger: HTMLButtonElement) => {
       // The card's thumbnail is already on screen; the dialog shows it until its own photo arrives.
-      const thumbSrc = card?.querySelector('img')?.currentSrc ?? ''
-      const focusTarget = trigger ?? card?.querySelector<HTMLElement>('button') ?? null
-      memoirModalRef.current?.open(item, focusTarget, thumbSrc)
+      const thumbSrc = trigger.querySelector('img')?.currentSrc ?? ''
+      memoirModalRef.current?.open(item, trigger, thumbSrc)
     },
     [],
   )
@@ -255,34 +224,34 @@ export default function InkResonancePage() {
     const isWide = wideArchiveImages.has(item.images[0])
     const isTall = tallArchiveImages.has(item.images[0])
     const warmModalPhoto = () => preloadMemoirImage(item.images[0])
-    const openDetails = (trigger: HTMLButtonElement) => {
-      openMemoir(item, trigger.closest('article'), trigger)
-    }
-    const photo = (
+    const contents = (
       <>
-        <Image
-          src={item.images[0]}
-          alt={item.imageAlt ?? item.event}
-          fill
-          sizes="(max-width: 560px) 88vw, (max-width: 800px) 48vw, (max-width: 1050px) 42vw, 31vw"
-          loading="lazy"
-          style={{ objectPosition: archiveImagePositions[item.id] ?? 'center' }}
-        />
-        <span className={styles.archiveReportCue}>
-          {item.storyHref ? 'Read the story' : 'Open details'} <ArrowUpRight size={12} />
+        <span className={styles.archiveMemoirPhoto}>
+          <Image
+            src={item.images[0]}
+            alt={item.imageAlt ?? item.event}
+            fill
+            sizes="(max-width: 560px) 88vw, (max-width: 800px) 48vw, (max-width: 1050px) 42vw, 31vw"
+            loading="lazy"
+            style={{ objectPosition: archiveImagePositions[item.id] ?? 'center' }}
+          />
         </span>
-      </>
-    )
-    const caption = (
-      <>
-        <span className={styles.archiveMemoirMeta}>
-          <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
-          <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-        </span>
-        <span className={styles.archiveMemoirType}>{item.tags.join(' · ')}</span>
-        <strong>{item.event}</strong>
-        <span className={styles.archiveMemoirLocation}>
-          <MapPin size={12} />{item.venue}
+        <span className={styles.archiveMemoirCaption}>
+          <span className={styles.archiveMemoirMeta}>
+            <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
+            <span aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+              {!item.storyHref && <ArrowUpRight size={14} />}
+            </span>
+          </span>
+          <span className={styles.archiveMemoirType}>{item.role ?? item.tags.join(' · ')}</span>
+          <strong>{item.event}</strong>
+          <span className={styles.archiveMemoirLocation}>
+            <MapPin size={12} />{item.venue}
+          </span>
+          {item.storyHref && (
+            <span className={styles.archiveStoryAction}>Read the story <ArrowUpRight size={13} /></span>
+          )}
         </span>
       </>
     )
@@ -303,43 +272,22 @@ export default function InkResonancePage() {
         onPointerEnter={item.storyHref ? undefined : warmModalPhoto}
         onPointerDown={item.storyHref ? undefined : warmModalPhoto}
         onFocus={item.storyHref ? undefined : warmModalPhoto}
-        onClick={item.storyHref ? undefined : (event) => {
-          if (event.target instanceof Element && event.target.closest('button')) return
-          openMemoir(item, event.currentTarget)
-        }}
       >
         <span className={styles.archiveMemoirPin} aria-hidden="true" />
         {item.storyHref ? (
-          <a
-            href={item.storyHref}
-            className={styles.archiveStoryLink}
-            aria-label={`Read the story of ${item.event}`}
-          >
-            <span className={styles.archiveMemoirPhoto}>{photo}</span>
-            <span className={styles.archiveMemoirCaption}>
-              {caption}
-              <span className={styles.archiveStoryAction}>Read the story <ArrowUpRight size={13} /></span>
-            </span>
+          <a href={item.storyHref} className={styles.archiveEntry} aria-label={`Read the story of ${item.event}`}>
+            {contents}
           </a>
         ) : (
-          <>
-            <button
-              type="button"
-              className={styles.archiveMemoirPhoto}
-              aria-label={`Open details for ${item.event}`}
-              onClick={(event) => openDetails(event.currentTarget)}
-            >
-              {photo}
-            </button>
-            <button
-              type="button"
-              className={styles.archiveMemoirCaption}
-              aria-label={`Open details for ${item.event}`}
-              onClick={(event) => openDetails(event.currentTarget)}
-            >
-              {caption}
-            </button>
-          </>
+          <button
+            type="button"
+            className={styles.archiveEntry}
+            aria-label={`Open details for ${item.event}`}
+            aria-haspopup="dialog"
+            onClick={(event) => openMemoir(item, event.currentTarget)}
+          >
+            {contents}
+          </button>
         )}
       </article>
     )
@@ -359,10 +307,13 @@ export default function InkResonancePage() {
         menuButtonRef.current?.focus({ preventScroll: true })
       }
     }
+    const desktop = window.matchMedia('(min-width: 801px)')
+    desktop.addEventListener('change', closeMenu)
     window.addEventListener('keydown', closeOnEscape)
 
     return () => {
       unlock()
+      desktop.removeEventListener('change', closeMenu)
       window.removeEventListener('keydown', closeOnEscape)
     }
   }, [closeMenu, menuState])
@@ -563,179 +514,7 @@ export default function InkResonancePage() {
       </header>
 
       <main>
-        <section id="home" className={styles.hero}>
-          <div className={styles.heroIndex}>
-            <span>PORTFOLIO · 2026</span>
-            <span>LISTEN · MEET · RESONATE</span>
-          </div>
-
-          <div className={styles.heroWords}>
-            <h1>
-              <span className={styles.heroName}>Lijun Zhang</span>
-              <span className={styles.heroInstrument}>GUZHENG</span>
-            </h1>
-            <div className={styles.heroTagline}>
-              <span>Performing across Britain.</span>
-              <span>Researching how music makes belonging.</span>
-            </div>
-            <div className={styles.heroStatement}>
-              <span aria-hidden="true" />
-              <div>
-                <strong>ARTIST · RESEARCHER · CULTURAL CONNECTOR</strong>
-                <p>Guzheng artist · PhD candidate, University of Leeds</p>
-              </div>
-            </div>
-            <div className={styles.heroActions}>
-              <a href="#archive">{engagementArchive.length} rooms</a>
-              <a href="#videos"><Play size={11} fill="currentColor" /> Listen</a>
-            </div>
-          </div>
-
-          <div className={styles.heroPortraitFrame} data-scroll-media data-scroll-strength="18">
-            <ModernImage
-              src="/images/about-portrait.jpg"
-              alt="Lijun Zhang playing the Guzheng"
-              className={styles.heroPortrait}
-              sizes="(max-width: 800px) 82vw, 34vw"
-              priority
-            />
-            <span>Portrait / 01</span>
-          </div>
-
-          <div className={styles.heroSideNote} aria-hidden="true">
-            <span />
-            <span>Portfolio · 2026 — Listen · Meet · Resonate</span>
-          </div>
-
-          <a href="#practice" className={styles.scrollCue}>Explore <ArrowDown size={16} /></a>
-        </section>
-
-        <div className={styles.affiliations} aria-label="Selected media and institutional associations">
-          <span>Featured by</span>
-          <a href="#media">CCTV</a>
-          <a href="#media">People&apos;s Daily</a>
-          <a href="#media">CGTN</a>
-          <a href="#research">University of Leeds</a>
-          <a href="#archive">Business Confucius Institute</a>
-          <a href="#research">Healthy Buildings Network</a>
-        </div>
-
-        <section id="practice" className={styles.practice} data-chapter>
-          <div id="story" className={styles.practiceIntro}>
-            <div className={styles.sectionMarkerLight} data-reveal="marker">
-              <span>01</span>
-              <p>ARTISTIC PRACTICE</p>
-            </div>
-            <h2 data-reveal="heading">
-              <span data-reveal-line>One practice.</span>
-              <em data-reveal-line>Three movements.</em>
-            </h2>
-            <p data-reveal="copy">
-              Tradition becomes contemporary when it is experienced together:
-              on stage, through inquiry, and in community.
-            </p>
-          </div>
-
-          <div className={styles.practiceGrid}>
-            <article data-reveal="visual">
-              <span className={styles.practiceNumber}>01 / LIVE</span>
-              <Music2 size={30} />
-              <h3>Performance</h3>
-              <p>
-                Guzheng performances that move between classical repertoire,
-                contemporary collaboration, and cross-cultural fusion.
-              </p>
-              <a href="#archive">Explore all activities <ArrowUpRight size={15} /></a>
-            </article>
-            <article data-reveal="visual">
-              <span className={styles.practiceNumber}>02 / INQUIRY</span>
-              <BookOpen size={30} />
-              <h3>Research</h3>
-              <p>
-                Practice-led work exploring music, wellbeing, cultural
-                familiarity, participation, and the feeling of belonging.
-              </p>
-              <a href="#research">Current research <ArrowUpRight size={15} /></a>
-            </article>
-            <article data-reveal="visual">
-              <span className={styles.practiceNumber}>03 / TOGETHER</span>
-              <Users size={30} />
-              <h3>Community</h3>
-              <p>
-                Workshops and shared experiences created with schools,
-                universities, cultural organisations, and local communities.
-              </p>
-              <a href="#archive">Explore all activities <ArrowUpRight size={15} /></a>
-            </article>
-          </div>
-        </section>
-
-        <section id="research" className={styles.research} data-chapter>
-          <div
-            className={styles.researchPoster}
-            data-reveal="visual"
-            data-scroll-media
-            data-scroll-strength="12"
-          >
-            <a
-              href={researchReportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Read the Sonic Belonging project report (opens in a new tab)"
-            >
-              <Image
-                src="/images/research/sonic-belonging-poster.png"
-                alt="Sonic Belonging project report poster"
-                fill
-                sizes="(max-width: 800px) 75vw, 27vw"
-                loading="lazy"
-              />
-              <span className={styles.researchPosterAction}>
-                Read report <ArrowUpRight size={13} />
-              </span>
-            </a>
-            <span>Field report · 2026</span>
-          </div>
-
-          <div className={styles.researchCopy}>
-            <div className={styles.researchLabel} data-reveal="marker">
-              <span>02</span>
-              <p>FEATURED RESEARCH</p>
-            </div>
-            <h2 data-reveal="heading">
-              <span data-reveal-line>Sonic</span>
-              <em data-reveal-line>Belonging</em>
-            </h2>
-            <h3 data-reveal="copy">Co-designing community music spaces for wellbeing and social inclusion.</h3>
-            <p data-reveal="copy">
-              Supported by the Healthy Buildings Network at the University of
-              Leeds, the project brought Chinese and Indian music, dance,
-              cultural participation, and shared reflection into university and
-              community spaces.
-            </p>
-            <p data-reveal="copy">
-              Across three workshops, it asked how atmosphere, accessibility,
-              cultural familiarity, and opportunities for participation can
-              make shared environments feel more welcoming and socially
-              connected.
-            </p>
-            <a
-              data-reveal="copy"
-              href={researchReportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Read the Sonic Belonging project report (opens in a new tab)"
-            >
-              Read the project report <ArrowUpRight size={17} />
-            </a>
-          </div>
-
-          <div className={styles.researchDiagram} aria-label="Three themes: sound, place, belonging" data-reveal="visual">
-            <span>01<small>Sound</small></span>
-            <span>02<small>Place</small></span>
-            <span>03<small>Belonging</small></span>
-          </div>
-        </section>
+        <PortfolioOpening />
 
         <section id="archive" className={styles.archive} data-chapter>
           <div className={styles.archiveHead}>
@@ -748,8 +527,8 @@ export default function InkResonancePage() {
               <em data-reveal-line>in sound and colour.</em>
             </h2>
             <p data-reveal="copy">
-              A travelling memoir of performances, workshops, collaborations,
-              and the people encountered along the way.
+              A collection of events I’ve helped organise, workshops I’ve taken part in
+              and stages I’ve shared with other musicians.
             </p>
           </div>
 
@@ -758,7 +537,7 @@ export default function InkResonancePage() {
           </div>
           <details className={styles.archiveMore}>
             <summary>
-              View the complete memoir · {engagementArchive.length}
+              View the full archive · {engagementArchive.length}
               <span aria-hidden="true">+</span>
             </summary>
             <div className={`${styles.archiveMemoirGrid} ${styles.archiveMemoirGridMore}`}>
@@ -771,7 +550,7 @@ export default function InkResonancePage() {
             <p className={styles.archiveCount}>
               {engagementArchive.length} engagements{archiveDateRange ? ` · ${archiveDateRange}` : ''}
             </p>
-            <p>Performance · Workshops · Community</p>
+            <p>Community · Workshops · Performance</p>
           </div>
         </section>
 
@@ -782,16 +561,15 @@ export default function InkResonancePage() {
               <p>PERFORMANCE VIDEOS</p>
             </div>
             <div data-reveal="heading">
-              <span data-reveal-line>Selected by the artist</span>
+              <span data-reveal-line>Guzheng · Solo and ensemble</span>
               <h2>
                 <span data-reveal-line>Watch the music</span>
                 <em data-reveal-line>in motion.</em>
               </h2>
             </div>
             <p data-reveal="copy">
-              A performance-led collection of solo work, ensembles, and
-              cross-cultural collaborations—separate from broadcast and press
-              coverage.
+              Hear the guzheng on its own, alongside other Chinese instruments
+              and in conversation with piano and dance.
             </p>
           </div>
 
@@ -874,11 +652,11 @@ export default function InkResonancePage() {
           <div className={`${styles.mediaHead} ${styles.coverageHead}`}>
             <div className={styles.coverageLabel} data-reveal="marker">
               <span aria-hidden="true" />
-              <p>COVERAGE</p>
+              <p>05 / PRESS</p>
             </div>
             <h2 data-reveal="heading">
-              <span data-reveal-line>Covered by international media, and by</span>
-              <span data-reveal-line>the institutions I work alongside.</span>
+              <span data-reveal-line>Music and cultural exchange</span>
+              <span data-reveal-line>in print and on screen.</span>
             </h2>
           </div>
 
@@ -1063,12 +841,16 @@ export default function InkResonancePage() {
         <section id="contact" className={styles.contact} data-chapter>
           <div className={styles.contactTopline} data-reveal="marker">
             <span>06 / CONTACT</span>
-            <span>Performance · Research · Education · Collaboration</span>
+            <span>Events · Workshops · Performance</span>
           </div>
           <h2 data-reveal="heading">
-            <span data-reveal-line>Let&apos;s make</span>
-            <em data-reveal-line>a place to meet.</em>
+            <span data-reveal-line>Who would you like</span>
+            <em data-reveal-line>to bring together?</em>
           </h2>
+          <p className={styles.invitation} data-reveal="copy">
+            I welcome invitations to plan a cultural programme, lead a workshop or perform
+            on the guzheng. Tell me about your audience, your venue and the idea you have in mind.
+          </p>
           <a href="mailto:zhanglijun109@gmail.com" className={styles.email} data-reveal="copy">
             <Mail size={24} />
             <span>zhanglijun109@gmail.com</span>
@@ -1111,7 +893,7 @@ export default function InkResonancePage() {
           <span className={styles.seal}>LZ</span>
           <strong>LIJUN ZHANG</strong>
         </a>
-        <p>Musician · Researcher · Cultural Connector</p>
+        <p>Cultural Practitioner · Intercultural Facilitator · Guzheng Artist</p>
         <a href="#home">Back to top ↑</a>
       </footer>
     </div>

@@ -155,6 +155,14 @@ function useRevealOnArrival(
     )
     items.forEach((element) => observer?.observe(element))
 
+    // Keyboard focus can reach a card before it crosses the visual reveal line.
+    const revealFocused = (event: FocusEvent) => {
+      if (!(event.target instanceof HTMLElement)) return
+      const item = event.target.closest<HTMLElement>(REVEAL_SELECTOR)
+      if (item && pending.has(item)) show([item], true)
+    }
+    root.addEventListener('focusin', revealFocused)
+
     flight.current.flush = () => {
       const readingLine = window.innerHeight * (1 - READING_LINE_INSET)
       show(
@@ -169,6 +177,7 @@ function useRevealOnArrival(
     return () => {
       window.cancelAnimationFrame(bootFrame)
       timers.forEach((timer) => window.clearTimeout(timer))
+      root.removeEventListener('focusin', revealFocused)
       observer?.disconnect()
       flight.current.flush = () => {}
       root.classList.remove(styles.motionBoot, styles.motionReady)

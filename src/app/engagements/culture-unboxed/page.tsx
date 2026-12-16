@@ -3,11 +3,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { cultureUnboxed, cultureUnboxedImages } from '@/data/cultureUnboxed'
+import { OpeningGallery } from './OpeningGallery'
 import styles from './story.module.css'
 
 const title = 'Culture Unboxed: A Community Cultural Celebration'
 const description =
-  'A photo essay from a resident-led afternoon of music, dance, traditional dress and making together at Woodhouse Community Centre in Leeds.'
+  'Lijun Zhang and Dr Ejiro Ikoko co-organised an afternoon of music, dance, dress and craft at Woodhouse Community Centre in Leeds.'
 
 export const metadata: Metadata = {
   title: `${title} | Lijun Zhang`,
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     description,
     url: cultureUnboxed.storyHref,
     type: 'article',
-    images: [{ url: cultureUnboxed.images[0], width: 1800, height: 1013, alt: cultureUnboxed.imageAlt }],
+    images: [{ url: cultureUnboxed.images[0], width: 1080, height: 1080, alt: cultureUnboxed.imageAlt }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -33,7 +34,7 @@ const photos = {
     filename: 'ensemble.webp',
     width: 1440,
     height: 1080,
-    alt: 'Three musicians seated with a bowed instrument, guzheng and pipa beneath colourful bunting.',
+    alt: 'Lijun Zhang playing the guzheng between the erhu and pipa players.',
     caption: 'Guzheng, pipa and erhu in performance.',
   },
   dance: {
@@ -101,34 +102,25 @@ export default function CultureUnboxedPage() {
 
       <main className={styles.wrap}>
         <article>
-          <header className={styles.intro}>
-            <div>
+          <div className={styles.intro}>
+            <header>
               <p className={styles.kicker}><time dateTime={cultureUnboxed.date}>12 December 2026</time> · Leeds</p>
               <h1>Culture <em>Unboxed</em></h1>
               <p className={styles.subtitle}>A Community Cultural Celebration</p>
-            </div>
+            </header>
+            <OpeningGallery />
             <div className={styles.introCopy}>
               <p>
-                At Woodhouse Community Centre, neighbours came together for an afternoon of live
-                music, dance, traditional dress and hands-on activities. Chinese, Nigerian and
-                Indian traditions helped shape a programme open to contributions from across the community.
+                Dr Ejiro Ikoko and I co-organised Culture Unboxed at Woodhouse Community Centre.
+                Neighbours shared Chinese, Nigerian and Indian traditions through music, dance,
+                dress and craft. People could take a seat for a performance, step into a dance
+                or try their hand at calligraphy.
               </p>
               <p className={styles.credit}>
-                Co-organised by Dr Ejiro Ikoko and Lijun Zhang, with community support from Oblong.
+                A resident-led celebration with community support from Oblong.
               </p>
             </div>
-          </header>
-          <figure className={styles.heroPhoto}>
-            <Image
-              src={cultureUnboxed.images[0]}
-              width={1800}
-              height={1013}
-              alt={cultureUnboxed.imageAlt}
-              sizes="(max-width: 1440px) 92vw, 1320px"
-              preload
-            />
-            <figcaption>Inside Woodhouse Community Centre during the afternoon’s performances.</figcaption>
-          </figure>
+          </div>
 
           <section className={styles.sound} aria-labelledby="sound">
             <div className={styles.prose}>
@@ -146,8 +138,8 @@ export default function CultureUnboxedPage() {
             <div className={styles.prose}>
               <h2 id="movement">Move with the room</h2>
               <p>
-                Dance moved between prepared performances and moments when people could step in
-                themselves. Watching from a chair and getting up to try a step were both part of the afternoon.
+                Some people stayed in their seats to watch the dancers. Others got up to try
+                the steps themselves, and the space in front of the chairs became a dance floor.
               </p>
             </div>
             <StoryPhoto photo={photos.dance} sizes="(max-width: 520px) 72vw, (max-width: 1440px) 32vw, 450px" />

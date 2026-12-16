@@ -13,6 +13,7 @@ export type ArchiveEngagementResource = {
 
 export type ArchiveEngagement = Omit<Performance, 'description' | 'link'> & {
   link: string
+  role?: string
   linkLabel?: string
   storyHref?: string
   imageAlt?: string
@@ -21,10 +22,14 @@ export type ArchiveEngagement = Omit<Performance, 'description' | 'link'> & {
   modalCopy?: ArchiveEngagementModalCopy
 }
 
+export const steppeReportUrl =
+  'https://confucius.leeds.ac.uk/news/mongolian-heritage-takes-centre-stage-at-leeds-city-of-languages-festival/'
+
 export const engagementArchive: ArchiveEngagement[] = [
   cultureUnboxed,
   {
     id: 'echoes-of-the-steppe-2026',
+    role: 'Coordinator · Host · Guzheng artist',
     date: '2026-11-12',
     venue: 'Leeds City Library, Music Library (1st Floor)',
     event: 'Echoes of the Steppe',
@@ -36,7 +41,7 @@ export const engagementArchive: ArchiveEngagement[] = [
     externalResources: [
       {
         label: 'Read Business Confucius Institute report',
-        href: 'https://confucius.leeds.ac.uk/news/mongolian-heritage-takes-centre-stage-at-leeds-city-of-languages-festival/',
+        href: steppeReportUrl,
       },
       {
         label: 'View Leeds Inspired event listing',
@@ -58,11 +63,12 @@ export const engagementArchive: ArchiveEngagement[] = [
     modalCopy: {
       subtitle: 'A journey through Mongolian music, dance and living heritage',
       description:
-        'I coordinated the event and performed on guzheng at Leeds City Library during the Leeds City of Languages Festival. Across four chapters, performers and cultural presenters shared morin khuur, Mongolian song, dance and stories from the Jangar epic, alongside collaborations with guzheng and piano. The event was presented with Leeds Libraries and the Business Confucius Institute.',
+        'I coordinated and hosted this Leeds City of Languages Festival event in collaboration with Leeds Libraries. Eight artists and cultural practitioners shared Mongolian music, dance and stories from the Jangar epic. I played the guzheng and explored connections between Chinese and Mongolian zithers. The Business Confucius Institute helped promote the event.',
     },
   },
   {
     id: 'discover-the-guzheng-leeds-2026',
+    role: 'Presenter · Guzheng artist',
     date: '2026-10-15',
     venue: 'Leeds City Library, Music Library (1st Floor)',
     event: 'Discover the Guzheng: Sounds and Stories from China',
@@ -121,6 +127,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: 'manchester-mid-autumn-2026',
+    role: 'Festival team · Guzheng artist',
     date: '2026-09-19',
     venue: 'Manchester Chinatown',
     event: 'Manchester Mid-Autumn Festival · 2026',

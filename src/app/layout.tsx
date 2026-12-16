@@ -4,9 +4,9 @@ import localFont from 'next/font/local'
 import './globals.css'
 
 const siteUrl = 'https://lijun-zhang-portfolio.vercel.app'
-const siteTitle = 'Lijun Zhang — Guzheng Artist, Researcher & Cultural Connector'
+const siteTitle = 'Lijun Zhang — Cultural Practitioner, Intercultural Facilitator & Guzheng Artist'
 const siteDescription =
-  'The portfolio of Lijun Zhang — Guzheng artist, researcher, and cultural connector based in Leeds, UK.'
+  'Lijun Zhang plans and hosts intercultural events with artists and communities in Leeds. Explore community projects, research on belonging and guzheng performances.'
 
 const structureSans = localFont({
   src: './fonts/jost-variable.ttf',
@@ -18,6 +18,7 @@ const structureSans = localFont({
 const displaySerif = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['300'],
+  style: ['normal', 'italic'],
   variable: '--font-display',
   display: 'swap',
 })
@@ -45,8 +46,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: siteTitle,
-    description:
-      'Guzheng performance, research, cultural engagement, and community practice.',
+    description: siteDescription,
     type: 'website',
     url: '/',
     siteName: 'Ink & Resonance',
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         url: '/images/bg-home.jpg',
         width: 2400,
         height: 1600,
-        alt: 'Lijun Zhang — Ink & Resonance portfolio',
+        alt: 'Lijun Zhang playing the guzheng under stage lights',
       },
     ],
   },
@@ -74,7 +74,7 @@ const personJsonLd = {
   name: 'Lijun Zhang',
   url: siteUrl,
   image: `${siteUrl}/images/about-portrait.jpg`,
-  jobTitle: 'Guzheng Artist, Researcher & Cultural Connector',
+  jobTitle: ['Cultural Practitioner', 'Intercultural Facilitator', 'Guzheng Artist'],
   description: siteDescription,
   address: {
     '@type': 'PostalAddress',
@@ -86,7 +86,9 @@ const personJsonLd = {
     'https://www.youtube.com/@lijun6',
   ],
   knowsAbout: [
-    'Guzheng performance',
+    'intercultural exchange',
+    'cultural event planning',
+    'guzheng performance',
     'community music',
     'cultural participation',
     'music and belonging research',
@@ -99,7 +101,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${structureSans.variable} ${displaySerif.variable} ${bodySans.variable}`}>
+    <html lang="en-GB" className={`${structureSans.variable} ${displaySerif.variable} ${bodySans.variable}`}>
       <body>
         {children}
         <script

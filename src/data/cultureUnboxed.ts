@@ -7,9 +7,10 @@ export const cultureUnboxed = {
   date: '2026-12-12',
   venue: 'Woodhouse Community Centre, Leeds',
   event: 'Culture Unboxed',
+  role: 'Co-organiser · Guzheng artist',
   tags: ['community', 'performance', 'workshop'],
-  images: [`${cultureUnboxedImages}/woodhouse.webp`],
-  imageAlt: 'Musicians and audience seated beneath colourful bunting at Woodhouse Community Centre.',
+  images: [`${cultureUnboxedImages}/host.webp`],
+  imageAlt: 'Lijun Zhang speaking into a microphone at Culture Unboxed.',
   link: 'https://www.eventbrite.com/e/culture-unboxed-a-community-cultural-celebration-tickets-2005397442735',
   storyHref: '/engagements/culture-unboxed',
 } satisfies ArchiveEngagement
