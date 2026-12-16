@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Cormorant_Garamond, Jost } from 'next/font/google'
+import { Archivo, Cormorant_Garamond } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
 const siteUrl = 'https://lijun-zhang-portfolio.vercel.app'
@@ -7,9 +8,9 @@ const siteTitle = 'Lijun Zhang — Guzheng Artist, Researcher & Cultural Connect
 const siteDescription =
   'The portfolio of Lijun Zhang — Guzheng artist, researcher, and cultural connector based in Leeds, UK.'
 
-const structureSans = Jost({
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
+const structureSans = localFont({
+  src: './fonts/jost-variable.ttf',
+  weight: '300 500',
   variable: '--font-sans',
   display: 'swap',
 })
