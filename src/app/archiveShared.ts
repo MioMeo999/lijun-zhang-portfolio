@@ -5,6 +5,12 @@ export const formatEngagementDate = (date: string) => {
   return `${day}.${month}.${year.slice(2)}`
 }
 
+// What I did at an event, shown on its card and in its dialog. Entries without a
+// stated role are ones I performed in (each description says so), so the archive
+// always answers "what was your part?" rather than falling back to event-type tags.
+export const engagementRole = (engagement: { role?: string }) =>
+  engagement.role ?? 'Guzheng artist'
+
 export const describeEngagement = (tags: string[]) => {
   const hasWorkshop = tags.includes('workshop')
   const hasPerformance = tags.includes('performance')

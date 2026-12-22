@@ -230,6 +230,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: 'sonic-belonging-2026',
+    role: 'Researcher · Guzheng artist',
     date: '2026-06-04',
     venue: 'Wellbeing Hub Lounge, University of Leeds',
     event: 'Sonic Belonging · Traditional Chinese Music Performance',

@@ -86,15 +86,15 @@ export function PortfolioOpening() {
           <figure data-reveal="visual">
             <a href={cultureUnboxed.storyHref} className={styles.cover} aria-label="Explore the Culture Unboxed photo essay">
               <Image
-                src={`${cultureUnboxedImages}/on-stage.webp`}
-                alt="Lijun Zhang hosting Culture Unboxed, microphone in hand, beside a dancer in pink."
-                width={1310}
+                src={`${cultureUnboxedImages}/conversation.webp`}
+                alt="Lijun Zhang, microphone in hand, introducing two performers on stage at Culture Unboxed."
+                width={1440}
                 height={1080}
                 sizes="(max-width: 760px) 89vw, (max-width: 1440px) 41vw, 590px"
               />
               <span aria-hidden="true"><ArrowUpRight size={19} /></span>
             </a>
-            <figcaption>Hosting at Woodhouse Community Centre · <time dateTime={cultureUnboxed.date}>12 December 2026</time></figcaption>
+            <figcaption>Introducing performers at Woodhouse Community Centre ·<time dateTime={cultureUnboxed.date}>12 December 2026</time></figcaption>
           </figure>
           <div className={styles.copy} data-reveal="copy">
             <p className={styles.label}>Co-organiser · Guzheng Artist</p>
@@ -118,7 +118,10 @@ export function PortfolioOpening() {
       <section id="research" className={styles.research} data-chapter aria-labelledby="research-title">
         <div className={styles.feature}>
           <div className={styles.copy} data-reveal="copy">
-            <p className={styles.label}>02 / Research · Sonic Belonging</p>
+            <p className={`${styles.label} ${styles.sectionLabel}`}>
+              <span className={styles.number} aria-hidden="true">02</span>
+              Research · Sonic Belonging
+            </p>
             <h2 id="research-title">
               <span>What can you see</span>
               <em>from the back row?</em>

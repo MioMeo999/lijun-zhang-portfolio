@@ -30,6 +30,7 @@ import { PressVideoModal, type PressVideoModalHandle } from './PressVideoModal'
 import { PortfolioOpening } from './PortfolioOpening'
 import { ContactQrCodes } from './ContactQrCodes'
 import {
+  engagementRole,
   formatEngagementDate,
   preloadMemoirImage,
   wideArchiveImages,
@@ -65,8 +66,11 @@ const socialProfiles = [
 const sortedEngagements = [...engagementArchive].sort(
   (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 )
-const archivePreviewItems = sortedEngagements.slice(0, 9)
-const archiveRemainingItems = sortedEngagements.slice(9)
+// An even count keeps the two-column phone grid square at the bottom, and ten
+// cards close the last row of the twelve-column desktop grid.
+const ARCHIVE_PREVIEW_COUNT = 10
+const archivePreviewItems = sortedEngagements.slice(0, ARCHIVE_PREVIEW_COUNT)
+const archiveRemainingItems = sortedEngagements.slice(ARCHIVE_PREVIEW_COUNT)
 const archiveStart = sortedEngagements[sortedEngagements.length - 1]?.date
 const archiveEnd = sortedEngagements[0]?.date
 const archiveMonth = new Intl.DateTimeFormat('en-GB', {
@@ -156,8 +160,9 @@ const archiveFeatureIds = new Set([
   '18',
 ])
 
+// Cards that span both phone columns. Keep the preview's wide cards to an even
+// position so its last two cards (09, 10) still pair up.
 const archiveMobileWideIds = new Set([
-  'dragon-boat-festival-2026',
   '6',
   '8',
   '12',
@@ -244,7 +249,7 @@ export default function InkResonancePage() {
               {!item.storyHref && <ArrowUpRight size={14} />}
             </span>
           </span>
-          <span className={styles.archiveMemoirType}>{item.role ?? item.tags.join(' · ')}</span>
+          <span className={styles.archiveMemoirType}>{engagementRole(item)}</span>
           <strong>{item.event}</strong>
           <span className={styles.archiveMemoirLocation}>
             <MapPin size={12} />{item.venue}
@@ -650,9 +655,9 @@ export default function InkResonancePage() {
 
         <section id="media" className={styles.media} data-chapter>
           <div className={`${styles.mediaHead} ${styles.coverageHead}`}>
-            <div className={styles.coverageLabel} data-reveal="marker">
-              <span aria-hidden="true" />
-              <p>05 / PRESS</p>
+            <div className={`${styles.sectionMarker} ${styles.coverageMarker}`} data-reveal="marker">
+              <span>05</span>
+              <p>PRESS</p>
             </div>
             <h2 data-reveal="heading">
               <span data-reveal-line>Music and cultural exchange</span>
@@ -840,7 +845,10 @@ export default function InkResonancePage() {
 
         <section id="contact" className={styles.contact} data-chapter>
           <div className={styles.contactTopline} data-reveal="marker">
-            <span>06 / CONTACT</span>
+            <div className={styles.sectionMarker}>
+              <span>06</span>
+              <p>CONTACT</p>
+            </div>
             <span>Events · Workshops · Performance</span>
           </div>
           <h2 data-reveal="heading">

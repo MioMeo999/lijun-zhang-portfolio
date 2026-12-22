@@ -6,6 +6,7 @@ import { ArrowUpRight, X } from 'lucide-react'
 import type { ArchiveEngagement } from '@/data/portfolioEngagements'
 import {
   describeEngagement,
+  engagementRole,
   formatEngagementDate,
   MEMOIR_MODAL_SIZES,
   wideArchiveImages,
@@ -141,7 +142,7 @@ function MemoirDialog({
         </div>
         <div className={styles.memoirModalCopy}>
           <span>
-            {formatEngagementDate(engagement.date)} · {engagement.tags.join(' · ')}
+            {formatEngagementDate(engagement.date)} · {engagementRole(engagement)}
           </span>
           <h3 id="memoir-modal-title">{engagement.event}</h3>
           {engagement.modalCopy && (
