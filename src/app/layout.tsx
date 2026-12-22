@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Cormorant_Garamond } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
 
@@ -8,6 +7,7 @@ const siteTitle = 'Lijun Zhang — Cultural Practitioner, Intercultural Facilita
 const siteDescription =
   'Lijun Zhang plans and hosts intercultural events with artists and communities in Leeds. Explore community projects, research on belonging and guzheng performances.'
 
+// Every typeface is kept in the project, so a build never waits on Google Fonts.
 const structureSans = localFont({
   src: './fonts/jost-variable.ttf',
   weight: '300 500',
@@ -15,19 +15,23 @@ const structureSans = localFont({
   display: 'swap',
 })
 
-const displaySerif = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300'],
-  style: ['normal', 'italic'],
+const displaySerif = localFont({
+  src: [
+    { path: './fonts/cormorant-garamond-300.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/cormorant-garamond-300-italic.woff2', weight: '300', style: 'italic' },
+  ],
   variable: '--font-display',
   display: 'swap',
+  adjustFontFallback: 'Times New Roman',
 })
 
-const bodySans = Archivo({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const bodySans = localFont({
+  src: [
+    { path: './fonts/archivo-variable.woff2', weight: '400 600', style: 'normal' },
+  ],
   variable: '--font-body',
   display: 'swap',
+  adjustFontFallback: 'Arial',
 })
 
 export const viewport: Viewport = {

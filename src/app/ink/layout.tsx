@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, Inter, Literata } from 'next/font/google'
+import localFont from 'next/font/local'
 
 /*
  * Type for the ink exploration.
@@ -15,27 +15,33 @@ import { Cormorant_Garamond, Inter, Literata } from 'next/font/google'
  * and only ever tracked out, does the annotation work.
  */
 
-const display = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400'],
-  style: ['normal', 'italic'],
+const display = localFont({
+  src: [
+    { path: '../fonts/cormorant-garamond-variable.woff2', weight: '300 400', style: 'normal' },
+    { path: '../fonts/cormorant-garamond-variable-italic.woff2', weight: '300 400', style: 'italic' },
+  ],
   variable: '--ink-display',
   display: 'swap',
+  adjustFontFallback: 'Times New Roman',
 })
 
-const reading = Literata({
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
-  style: ['normal', 'italic'],
+const reading = localFont({
+  src: [
+    { path: '../fonts/literata-variable.woff2', weight: '300 500', style: 'normal' },
+    { path: '../fonts/literata-variable-italic.woff2', weight: '300 500', style: 'italic' },
+  ],
   variable: '--ink-reading',
   display: 'swap',
+  adjustFontFallback: 'Times New Roman',
 })
 
-const micro = Inter({
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
+const micro = localFont({
+  src: [
+    { path: '../fonts/inter-variable.woff2', weight: '300 500', style: 'normal' },
+  ],
   variable: '--ink-micro',
   display: 'swap',
+  adjustFontFallback: 'Arial',
 })
 
 export const metadata: Metadata = {
