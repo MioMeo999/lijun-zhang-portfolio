@@ -9,8 +9,8 @@ export const cultureUnboxed = {
   event: 'Culture Unboxed',
   role: 'Co-organiser · Guzheng artist',
   tags: ['community', 'performance', 'workshop'],
-  images: [`${cultureUnboxedImages}/host.webp`],
-  imageAlt: 'Lijun Zhang speaking into a microphone at Culture Unboxed.',
+  images: [`${cultureUnboxedImages}/ensemble.webp`],
+  imageAlt: 'Lijun Zhang playing guzheng alongside erhu and pipa players at Culture Unboxed.',
   link: 'https://www.eventbrite.com/e/culture-unboxed-a-community-cultural-celebration-tickets-2005397442735',
   storyHref: '/engagements/culture-unboxed',
 } satisfies ArchiveEngagement

@@ -10,6 +10,10 @@ const title = 'Culture Unboxed: A Community Cultural Celebration'
 const description =
   'Lijun Zhang and Dr Ejiro Ikoko co-organised an afternoon of music, dance, dress and craft at Woodhouse Community Centre in Leeds.'
 
+// A square portrait, so link previews show a face rather than the whole hall.
+const shareImage = `${cultureUnboxedImages}/host.webp`
+const shareImageAlt = 'Lijun Zhang speaking into a microphone at Culture Unboxed.'
+
 export const metadata: Metadata = {
   title: `${title} | Lijun Zhang`,
   description,
@@ -19,13 +23,13 @@ export const metadata: Metadata = {
     description,
     url: cultureUnboxed.storyHref,
     type: 'article',
-    images: [{ url: cultureUnboxed.images[0], width: 1080, height: 1080, alt: cultureUnboxed.imageAlt }],
+    images: [{ url: shareImage, width: 1080, height: 1080, alt: shareImageAlt }],
   },
   twitter: {
     card: 'summary_large_image',
     title,
     description,
-    images: [cultureUnboxed.images[0]],
+    images: [shareImage],
   },
 }
 

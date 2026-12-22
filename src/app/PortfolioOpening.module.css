@@ -302,9 +302,91 @@ a.link:focus-visible {
   grid-template-columns: 51fr 41fr;
 }
 
-.research img {
-  aspect-ratio: 6 / 5;
-  object-position: 50% 69%;
+/*
+ * The poster is shown whole, as the printed document it is: a mounted sheet with
+ * a second one behind it, sized so it fits on screen. It straightens and lifts
+ * under the pointer, and opens in a reader where its small print can be read.
+ */
+.research .poster {
+  width: min(100%, 420px, max(300px, calc((100svh - 170px) * .47)));
+  align-self: center;
+  justify-self: center;
+  text-align: center;
+}
+
+.posterSheet {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  background: #fbf8f2;
+  padding: 10px;
+  box-shadow: 0 2px 6px rgba(48, 38, 30, .08), 0 28px 60px rgba(48, 38, 30, .16);
+  rotate: .8deg;
+}
+
+.posterSheet::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #f4efe6;
+  box-shadow: 0 14px 34px rgba(48, 38, 30, .1);
+  content: '';
+  rotate: -2.6deg;
+}
+
+.research .posterSheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.posterSheet > span {
+  display: flex;
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  align-items: center;
+  gap: 8px;
+  background: var(--ink);
+  padding: 10px 16px;
+  color: var(--paper);
+  font: 500 .6875rem/1 var(--font-sans), sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .posterSheet {
+    transition: rotate .5s var(--ease-out), translate .5s var(--ease-out), box-shadow .5s var(--ease-out);
+  }
+
+  .posterSheet::before {
+    transition: rotate .5s var(--ease-out);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .posterSheet:is(:hover, :focus-visible) {
+    box-shadow: 0 4px 10px rgba(48, 38, 30, .08), 0 40px 80px rgba(48, 38, 30, .2);
+    rotate: 0deg;
+    translate: 0 -5px;
+  }
+
+  .posterSheet:is(:hover, :focus-visible)::before {
+    rotate: -3.6deg;
+  }
+}
+
+.research .poster figcaption {
+  margin-top: 36px;
+}
+
+.posterSheet:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 8px;
 }
 
 .copy h2 em {

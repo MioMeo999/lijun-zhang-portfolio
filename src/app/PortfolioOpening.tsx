@@ -1,12 +1,33 @@
+'use client'
+
+import { type MouseEvent, useRef } from 'react'
 import Image from 'next/image'
-import { ArrowDown, ArrowUpRight, Play } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Maximize2, Play } from 'lucide-react'
 import { cultureUnboxed, cultureUnboxedImages } from '@/data/cultureUnboxed'
 import { steppeReportUrl } from '@/data/portfolioEngagements'
+import { PosterViewer, type PosterViewerHandle } from './PosterViewer'
 import styles from './PortfolioOpening.module.css'
 
 const researchReportUrl = 'https://www.healthybuildingsnetwork.org/blog/sonic-belonging.html'
 
+const researchPoster = {
+  src: '/images/research/sonic-belonging-poster.png',
+  width: 862,
+  height: 1825,
+  title: 'Sonic Belonging · Workshop report',
+  alt: 'Sonic Belonging workshop report poster: how three music and dance workshops in Leeds explored calm, connection and belonging in shared spaces.',
+}
+
 export function PortfolioOpening() {
+  const posterViewerRef = useRef<PosterViewerHandle>(null)
+
+  // Both poster links stay real links, so a modifier click still opens the image itself.
+  const openPoster = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    posterViewerRef.current?.open(researchPoster, event.currentTarget)
+  }
+
   return (
     <>
       <section id="home" className={styles.hero} aria-labelledby="name">
@@ -94,7 +115,7 @@ export function PortfolioOpening() {
               />
               <span aria-hidden="true"><ArrowUpRight size={19} /></span>
             </a>
-            <figcaption>Introducing performers at Woodhouse Community Centre ·<time dateTime={cultureUnboxed.date}>12 December 2026</time></figcaption>
+            <figcaption>Introducing performers at Woodhouse Community Centre ·{' '}<time dateTime={cultureUnboxed.date}>12 December 2026</time></figcaption>
           </figure>
           <div className={styles.copy} data-reveal="copy">
             <p className={styles.label}>Co-organiser · Guzheng Artist</p>
@@ -137,28 +158,35 @@ export function PortfolioOpening() {
               semicircle to give people a clearer view.
             </p>
             <div className={styles.actions}>
+              <a className={styles.link} href={researchPoster.src} aria-haspopup="dialog" onClick={openPoster}>
+                Read the poster <Maximize2 size={14} aria-hidden="true" />
+              </a>
               <a className={styles.link} href={researchReportUrl}>
                 Read my report <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-              <a className={styles.link} href="/images/research/sonic-belonging-poster.png">
-                View poster <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
             </div>
           </div>
-          <figure data-reveal="visual">
-            <a href={researchReportUrl} className={styles.cover} aria-label="Read the Sonic Belonging report">
+          <figure className={styles.poster} data-reveal="visual">
+            <a
+              href={researchPoster.src}
+              className={styles.posterSheet}
+              aria-label="Read the Sonic Belonging poster"
+              aria-haspopup="dialog"
+              onClick={openPoster}
+            >
               <Image
-                src="/images/timeline/sonic-belonging-2026.jpg"
-                alt="Lijun at the guzheng, seen over the shoulders of seated listeners."
-                width={1800}
-                height={2400}
-                sizes="(max-width: 760px) 89vw, (max-width: 1440px) 36vw, 520px"
+                src={researchPoster.src}
+                alt={researchPoster.alt}
+                width={researchPoster.width}
+                height={researchPoster.height}
+                sizes="(max-width: 760px) 340px, 420px"
               />
-              <span aria-hidden="true"><ArrowUpRight size={19} /></span>
+              <span aria-hidden="true"><Maximize2 size={14} /> Read the poster</span>
             </a>
-            <figcaption>Sonic Belonging · University of Leeds · June 2026</figcaption>
+            <figcaption>Healthy Buildings Network · 2026</figcaption>
           </figure>
         </div>
+        <PosterViewer ref={posterViewerRef} />
       </section>
     </>
   )

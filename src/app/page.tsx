@@ -37,6 +37,7 @@ import {
 } from './archiveShared'
 import { readDurationMs } from './motionUtils'
 import { lockPageScroll } from './pageScrollLock'
+import { useNavIndicator } from './useNavIndicator'
 import { useSiteMotion } from './useSiteMotion'
 
 const Instagram = createLucideIcon('Instagram', [
@@ -170,7 +171,6 @@ const archiveMobileWideIds = new Set([
 ])
 
 const archiveImagePositions: Record<string, string> = {
-  'culture-unboxed-2026': 'center 20%',
   'dragon-boat-festival-2026': 'center 44%',
   'summer-celebration-2026': 'center 46%',
   'sonic-belonging-2026': 'center 70%',
@@ -196,6 +196,9 @@ export default function InkResonancePage() {
   const [menuState, setMenuState] = useState<'closed' | 'open' | 'closing'>('closed')
   const [activeSection, setActiveSection] = useState('')
   const [activePressId, setActivePressId] = useState(pressItems[0].id)
+
+  const desktopNavRef = useRef<HTMLElement>(null)
+  useNavIndicator(desktopNavRef, activeSection)
 
   const menuOpen = menuState === 'open'
   const featuredVideos = performanceVideos.filter((video) => video.featured)
@@ -455,7 +458,7 @@ export default function InkResonancePage() {
           <strong>LIJUN ZHANG</strong>
         </a>
 
-        <nav className={styles.desktopNav} aria-label="Primary navigation">
+        <nav ref={desktopNavRef} className={styles.desktopNav} aria-label="Primary navigation">
           {navItems.map((item) => (
             <a
               href={item.href}
@@ -550,6 +553,22 @@ export default function InkResonancePage() {
                 renderArchiveMemoirCard(item, index + archivePreviewItems.length)
               ))}
             </div>
+            <button
+              type="button"
+              className={styles.archiveLess}
+              onClick={(event) => {
+                // Closing from the far end would leave the reader stranded further
+                // down the page, so bring the toggle back into view.
+                const details = event.currentTarget.closest('details')
+                const summary = details?.querySelector('summary')
+                if (!details || !summary) return
+                details.open = false
+                summary.focus({ preventScroll: true })
+                summary.scrollIntoView({ block: 'center', behavior: 'instant' })
+              }}
+            >
+              Show fewer <span aria-hidden="true">−</span>
+            </button>
           </details>
           <div className={styles.archiveFooter}>
             <p className={styles.archiveCount}>

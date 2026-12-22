@@ -4145,6 +4145,75 @@
 }
 
 /*
+ * One underline that glides between links (useNavIndicator). It replaces the
+ * per-link rules once it has a position; until then those still apply.
+ */
+.desktopNav {
+  position: relative;
+}
+
+.desktopNav::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ink-w, 0);
+  height: 2px;
+  background: var(--red);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  translate: var(--ink-x, 0) var(--ink-y, 0);
+}
+
+.desktopNav[data-lit]::after {
+  opacity: 1;
+}
+
+.desktopNav[data-lit] a::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desktopNav[data-lit]::after {
+    transition:
+      translate .45s var(--ease-out),
+      width .45s var(--ease-out),
+      opacity var(--hover) ease;
+  }
+}
+
+.archiveLess {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 14px;
+  margin: 28px auto 0;
+  border: 1px solid rgba(31, 28, 24, .24);
+  background: transparent;
+  padding: 14px 26px;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-sans), Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  transition: border-color var(--hover) ease, color var(--quick) ease;
+}
+
+.archiveLess:hover,
+.archiveLess:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* Section markers sit level with the top of their heading, not its last line. */
+.archiveHead > .sectionMarker,
+.videosHead > .sectionMarkerLight {
+  align-self: start;
+}
+
+/*
  * Every element arrives the same way: it rises on Y, resolves a blur and fades
  * up. Heading lines are not a special case — they are simply the first entries
  * in a cascade, which is what makes the body copy read as a continuation of the
