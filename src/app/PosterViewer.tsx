@@ -1,6 +1,6 @@
 'use client'
 
-import { type Ref, useImperativeHandle } from 'react'
+import { type Ref, useEffect, useImperativeHandle, useRef } from 'react'
 import Image from 'next/image'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useDialogMotion } from './useDialogMotion'
@@ -12,6 +12,8 @@ export type Poster = {
   height: number
   title: string
   alt: string
+  /** How far down the sheet to open, as a share of its height. */
+  at?: number
 }
 
 export type PosterViewerHandle = {
@@ -22,7 +24,16 @@ export type PosterViewerHandle = {
 export function PosterViewer({ ref }: { ref: Ref<PosterViewerHandle> }) {
   const { item, isClosing, open, close, dialogRef, closeButtonRef } = useDialogMotion<Poster>()
 
+  const sheetRef = useRef<HTMLDivElement>(null)
+
   useImperativeHandle(ref, () => ({ open }), [open])
+
+  // The image's dimensions are known up front, so its height is there to scroll
+  // through before the file has arrived.
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (sheet && item?.at) sheet.scrollTop = sheet.scrollHeight * item.at
+  }, [item])
 
   if (!item) return null
 
@@ -45,7 +56,7 @@ export function PosterViewer({ ref }: { ref: Ref<PosterViewerHandle> }) {
             <X size={19} aria-hidden="true" />
           </button>
         </div>
-        <div className={styles.sheet} tabIndex={0} role="region" aria-label="Poster">
+        <div ref={sheetRef} className={styles.sheet} tabIndex={0} role="region" aria-label="Poster">
           <Image
             src={item.src}
             alt={item.alt}

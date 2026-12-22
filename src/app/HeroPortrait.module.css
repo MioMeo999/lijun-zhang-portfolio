@@ -1,0 +1,138 @@
+.portrait {
+  --disc-x: calc(var(--lean-x, 0) * -14px);
+  --disc-y: calc(var(--lean-y, 0) * -14px);
+  position: relative;
+  width: min(100%, 520px, max(380px, 55svh));
+  justify-self: center;
+  isolation: isolate;
+}
+
+.portrait::before,
+.portrait::after,
+.ring {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.portrait::before,
+.portrait::after {
+  content: '';
+}
+
+/* The paler disc sits further back, so it moves less. */
+.portrait::before {
+  top: -8%;
+  right: 5%;
+  width: 57%;
+  background: var(--paper-deep);
+  translate: calc(var(--disc-x) * .5) calc(var(--disc-y) * .5);
+}
+
+.portrait::after,
+.ring {
+  top: 42%;
+  right: -8%;
+  width: 24%;
+  translate: var(--disc-x) var(--disc-y);
+}
+
+.portrait::after {
+  background: var(--red);
+}
+
+.ring {
+  border: 1px solid var(--red);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photo {
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 5 / 6;
+  mask-image: radial-gradient(ellipse 85% 82% at 50% 47%, black 56%, #000d 70%, transparent 94%);
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: 50% var(--photo-y, 42%);
+}
+
+/* Carries the same scroll drift as the photograph (see useScrollDrift). */
+.strings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: scale(1.045);
+}
+
+/* The size and place object-fit gives the photograph, so strings meet strings. */
+.strings svg {
+  position: absolute;
+  top: var(--photo-y, 42%);
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1598 / 2400;
+  overflow: visible;
+  translate: 0 calc(-1 * var(--photo-y, 42%));
+}
+
+.strings g {
+  color: #fff;
+  opacity: 0;
+}
+
+.strings .green {
+  color: #7fd6c4;
+}
+
+.blur {
+  fill: currentColor;
+  opacity: .3;
+}
+
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait {
+    animation: arrive var(--enter) var(--ease-out) calc(3 * var(--step)) both;
+  }
+
+  .portrait::before,
+  .portrait::after,
+  .ring {
+    transition: translate .9s var(--ease-out);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .portrait {
+    --photo-y: 29%;
+    order: 2;
+    width: min(94%, 460px);
+    margin: clamp(28px, 7vw, 42px) auto 0 0;
+  }
+
+  .photo {
+    aspect-ratio: 1 / 1.04;
+    mask-image: radial-gradient(ellipse 90% 88% at 50% 48%, black 52%, #000e 68%, transparent 94%);
+  }
+}

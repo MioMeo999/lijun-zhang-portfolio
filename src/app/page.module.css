@@ -4145,7 +4145,7 @@
 }
 
 /*
- * One underline that glides between links (useNavIndicator). It replaces the
+ * One underline that glides between links (useGlidingMark). It replaces the
  * per-link rules once it has a position; until then those still apply.
  */
 .desktopNav {
@@ -4162,7 +4162,7 @@
   content: '';
   opacity: 0;
   pointer-events: none;
-  translate: var(--ink-x, 0) var(--ink-y, 0);
+  translate: var(--ink-x, 0) calc(var(--ink-y, 0px) + 6px);
 }
 
 .desktopNav[data-lit]::after {
@@ -4180,6 +4180,47 @@
       width .45s var(--ease-out),
       opacity var(--hover) ease;
   }
+}
+
+/* The same gliding line under the press outlets. */
+.pressTabs {
+  position: relative;
+}
+
+.pressTabs::after {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: calc(var(--ink-w, 0px) - 44px);
+  height: 2px;
+  background: var(--red);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  translate: calc(var(--ink-x, 0px) + 22px) calc(var(--ink-y, 0px) - 2px);
+}
+
+.pressTabs[data-lit]::after {
+  opacity: 1;
+}
+
+.pressTabs[data-lit] > label::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pressTabs[data-lit]::after {
+    transition:
+      translate .45s var(--ease-out),
+      width .45s var(--ease-out),
+      opacity var(--hover) ease;
+  }
+}
+
+.enquiries {
+  max-width: 620px;
+  margin-bottom: 30px;
 }
 
 .archiveLess {
@@ -4205,6 +4246,24 @@
 .archiveLess:focus-visible {
   border-color: var(--red);
   color: var(--red);
+}
+
+/* Archive, Music and Press headings start on the same column. */
+@media (min-width: 1051px) {
+  .site .archiveHead,
+  .site .videosHead,
+  .site .coverageHead {
+    display: grid;
+    /* A fixed label column: with fractions, the longest label would set each section's own width. */
+    grid-template-columns: 224px minmax(0, 1.56fr) minmax(0, .58fr);
+    align-items: end;
+    gap: clamp(38px, 3.4vw, 66px);
+  }
+
+  .coverageHead > .coverageMarker {
+    align-self: start;
+    margin-bottom: 0;
+  }
 }
 
 /* Section markers sit level with the top of their heading, not its last line. */

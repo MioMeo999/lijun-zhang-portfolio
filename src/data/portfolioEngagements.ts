@@ -56,8 +56,8 @@ export const engagementArchive: ArchiveEngagement[] = [
         href: 'https://www.instagram.com/p/DfVNxDSOcom/',
       },
       {
-        label: 'View TicketSource event page',
-        href: 'https://www.ticketsource.com/leedslibraryevents/echoes-of-the-steppe-a-journey-through-mongolian-music-dance-and-living-heritage/e-mgrgpjj?utm_source=chatgpt.com',
+        label: 'View Leeds Libraries booking page',
+        href: 'https://www.ticketsource.com/leedslibraryevents/echoes-of-the-steppe-a-journey-through-mongolian-music-dance-and-living-heritage/e-mgrgpjj',
       },
     ],
     modalCopy: {
@@ -80,7 +80,7 @@ export const engagementArchive: ArchiveEngagement[] = [
     ],
     imageAlt: 'Lijun Zhang performing on the guzheng at Leeds City Library.',
     link: 'https://www.ticketsource.com/leedslibraryevents/t-plopqrq',
-    linkLabel: 'View TicketSource event page',
+    linkLabel: 'View Leeds Libraries booking page',
     externalResources: [
       {
         label: 'Read University of Leeds event preview',
@@ -88,7 +88,7 @@ export const engagementArchive: ArchiveEngagement[] = [
       },
       {
         label: 'View Leeds Inspired event listing',
-        href: 'https://leedsinspired.co.uk/events/discover-guzheng-sounds-and-stories-china?utm_source=chatgpt.com',
+        href: 'https://leedsinspired.co.uk/events/discover-guzheng-sounds-and-stories-china',
       },
       {
         label: 'Watch Manchester Consulate Rednote feature',

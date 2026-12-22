@@ -37,7 +37,8 @@ import {
 } from './archiveShared'
 import { readDurationMs } from './motionUtils'
 import { lockPageScroll } from './pageScrollLock'
-import { useNavIndicator } from './useNavIndicator'
+import { useGlidingMark } from './useGlidingMark'
+import { SourceLinks } from './SourceLinks'
 import { useSiteMotion } from './useSiteMotion'
 
 const Instagram = createLucideIcon('Instagram', [
@@ -82,6 +83,17 @@ const archiveMonth = new Intl.DateTimeFormat('en-GB', {
 const archiveDateRange = archiveStart && archiveEnd
   ? `${archiveMonth.format(new Date(archiveStart))}—${archiveMonth.format(new Date(archiveEnd))}`
   : ''
+
+// Each opens an email with its subject filled in.
+const enquiries = [
+  ['A programme', 'A cultural programme'],
+  ['A workshop', 'A workshop'],
+  ['A performance', 'A guzheng performance'],
+].map(([name, subject]) => ({
+  kind: 'Email me about',
+  name,
+  href: `mailto:zhanglijun109@gmail.com?subject=${encodeURIComponent(subject)}`,
+}))
 
 const navItems = [
   { href: '#practice', label: 'Selected work' },
@@ -198,7 +210,9 @@ export default function InkResonancePage() {
   const [activePressId, setActivePressId] = useState(pressItems[0].id)
 
   const desktopNavRef = useRef<HTMLElement>(null)
-  useNavIndicator(desktopNavRef, activeSection)
+  useGlidingMark(desktopNavRef, 'a', 'a[aria-current]', activeSection)
+  const pressTabsRef = useRef<HTMLDivElement>(null)
+  useGlidingMark(pressTabsRef, 'label', '[aria-selected="true"]', activePressId)
 
   const menuOpen = menuState === 'open'
   const featuredVideos = performanceVideos.filter((video) => video.featured)
@@ -700,7 +714,7 @@ export default function InkResonancePage() {
                 key={`control-${item.id}`}
               />
             ))}
-            <div className={styles.pressTabs} role="tablist" aria-label="Media coverage">
+            <div ref={pressTabsRef} className={styles.pressTabs} role="tablist" aria-label="Media coverage">
               {pressItems.map((item) => (
                 <label
                   htmlFor={`press-control-${item.id}`}
@@ -878,6 +892,9 @@ export default function InkResonancePage() {
             I welcome invitations to plan a cultural programme, lead a workshop or perform
             on the guzheng. Tell me about your audience, your venue and the idea you have in mind.
           </p>
+          <div className={styles.enquiries} data-reveal="copy">
+            <SourceLinks label="Start an email about" links={enquiries} />
+          </div>
           <a href="mailto:zhanglijun109@gmail.com" className={styles.email} data-reveal="copy">
             <Mail size={24} />
             <span>zhanglijun109@gmail.com</span>

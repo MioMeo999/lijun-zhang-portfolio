@@ -350,6 +350,8 @@ function useScrollDrift(
         return {
           current: 0,
           image,
+          // Anything drawn over the photograph has to move with it.
+          overlay: wrapper.querySelector<HTMLElement>('[data-drift-with]'),
           strength: Number.parseFloat(wrapper.dataset.scrollStrength ?? '16'),
           target: 0,
           wrapper,
@@ -402,7 +404,9 @@ function useScrollDrift(
         driftItems.forEach((item) => {
           item.current += (item.target - item.current) * driftEase
           if (Math.abs(item.target - item.current) > .08) shouldContinue = true
-          item.image.style.transform = `translate3d(0, ${item.current.toFixed(2)}px, 0) scale(1.045)`
+          const transform = `translate3d(0, ${item.current.toFixed(2)}px, 0) scale(1.045)`
+          item.image.style.transform = transform
+          if (item.overlay) item.overlay.style.transform = transform
         })
       }
 
@@ -427,6 +431,7 @@ function useScrollDrift(
       window.removeEventListener('resize', requestFrame)
       driftItems.forEach((item) => {
         item.image.style.transform = ''
+        if (item.overlay) item.overlay.style.transform = ''
       })
     }
   }, [siteRef, progressRef, scrollSpeed])

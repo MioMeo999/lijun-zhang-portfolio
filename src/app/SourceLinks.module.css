@@ -1,0 +1,82 @@
+/* Quiet columns under a hairline; the line inks in red under the pointer. */
+.group {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group a {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 10px;
+  border-top: 1px solid #c8c0b2;
+  padding: 12px 0 8px;
+  color: var(--ink);
+}
+
+.group small {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font: 500 .625rem/1.4 var(--font-sans), sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.group span {
+  font: 400 1.1875rem/1.25 var(--font-display), Georgia, serif;
+}
+
+.group svg {
+  color: var(--red);
+}
+
+.group a::before {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--red);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.group a:is(:hover, :focus-visible)::before {
+  transform: none;
+}
+
+.group a:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group a::before {
+    transition: transform .45s var(--ease-out);
+  }
+
+  .group svg {
+    transition: translate var(--hover-slow) var(--ease-out);
+  }
+
+  .group a:is(:hover, :focus-visible) svg {
+    translate: 2px -2px;
+  }
+}
+
+@media (max-width: 560px) {
+  .group {
+    grid-template-columns: 1fr;
+  }
+
+  .group a {
+    padding-bottom: 11px;
+  }
+}

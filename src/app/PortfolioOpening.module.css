@@ -148,50 +148,8 @@ a.link:focus-visible {
   outline-offset: 5px;
 }
 
-.portrait {
-  position: relative;
-  width: min(100%, 520px, max(380px, 55svh));
-  justify-self: center;
-  isolation: isolate;
-}
-
-.portrait::before,
-.portrait::after {
-  position: absolute;
-  z-index: -1;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  content: '';
-}
-
-.portrait::before {
-  width: 57%;
-  right: 5%;
-  top: -8%;
-  background: var(--paper-deep);
-}
-
-.portrait::after {
-  width: 24%;
-  right: -8%;
-  top: 42%;
-  background: var(--red);
-}
-
-.portrait > div {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 5 / 6;
-  mask-image: radial-gradient(ellipse 85% 82% at 50% 47%, black 56%, #000d 70%, transparent 94%);
-}
-
-.portrait img,
 .feature img {
   object-fit: cover;
-}
-
-.portrait img {
-  object-position: 50% 42%;
 }
 
 .heading {
@@ -298,40 +256,119 @@ a.link:focus-visible {
   background: #ebe4d9;
 }
 
+/*
+ * The text and the poster share a top and a bottom edge: the column is as wide as
+ * the poster needs, and the links sit at the foot of the text.
+ */
 .research .feature {
-  grid-template-columns: 51fr 41fr;
+  --poster-w: clamp(270px, 23vw, 326px);
+  grid-template-columns: minmax(0, 1fr) var(--poster-w);
+  align-items: stretch;
+  gap: clamp(36px, 7vw, 120px);
+  padding-block: clamp(52px, 4.4vw, 68px);
+}
+
+/* A wider measure than elsewhere, so the section fits one screen. */
+.research .copy > p:not(.label) {
+  max-width: 56ch;
+}
+
+.research .copy h2 {
+  margin-block: 14px 18px;
+}
+
+.research .copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.research .copy > .actions {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.workshops {
+  width: 100%;
+  max-width: 34rem;
+  margin: 20px 0 0;
+  border-top: 1px solid #c8c0b2;
+  padding: 0;
+  list-style: none;
+}
+
+.workshops li {
+  border-bottom: 1px solid #c8c0b2;
+}
+
+.workshops button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  border: 0;
+  background: transparent;
+  padding: 9px 4px;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.workshops button > span:first-child {
+  color: var(--red);
+  font: italic 300 1.75rem/1 var(--font-display), Georgia, serif;
+}
+
+.workshops strong {
+  display: block;
+  font: 400 1.25rem/1.2 var(--font-display), Georgia, serif;
+}
+
+.workshops small {
+  display: block;
+  margin-top: 1px;
+  color: var(--ink-soft);
+  font: 400 .8125rem/1.45 var(--font-body), Arial, sans-serif;
+}
+
+.workshops svg {
+  color: var(--red);
+  opacity: .45;
+}
+
+.workshops button:is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+
+.workshops button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.research .copy > p.after {
+  margin-top: 18px;
 }
 
 /*
- * The poster is shown whole, as the printed document it is: a mounted sheet with
- * a second one behind it, sized so it fits on screen. It straightens and lifts
- * under the pointer, and opens in a reader where its small print can be read.
+ * The poster is shown whole, mounted flat with its label underneath. Clicking it
+ * goes to the report; pointing at a workshop in the text picks it out on the sheet.
  */
 .research .poster {
-  width: min(100%, 420px, max(300px, calc((100svh - 170px) * .47)));
-  align-self: center;
-  justify-self: center;
-  text-align: center;
+  align-self: start;
+}
+
+.posterMount {
+  display: block;
+  background: #fbf8f2;
+  padding: 12px 12px 0;
+  box-shadow: 0 1px 2px rgba(48, 38, 30, .1), 0 24px 56px rgba(48, 38, 30, .13);
 }
 
 .posterSheet {
   display: block;
+  overflow: hidden;
   position: relative;
-  isolation: isolate;
-  background: #fbf8f2;
-  padding: 10px;
-  box-shadow: 0 2px 6px rgba(48, 38, 30, .08), 0 28px 60px rgba(48, 38, 30, .16);
-  rotate: .8deg;
-}
-
-.posterSheet::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: #f4efe6;
-  box-shadow: 0 14px 34px rgba(48, 38, 30, .1);
-  content: '';
-  rotate: -2.6deg;
 }
 
 .research .posterSheet img {
@@ -341,52 +378,92 @@ a.link:focus-visible {
   aspect-ratio: auto;
 }
 
-.posterSheet > span {
-  display: flex;
+/* Everything but the chosen workshop is veiled by the spot's own shadow. */
+.spot {
   position: absolute;
-  bottom: -24px;
-  left: 50%;
+  top: var(--spot-top, 21.2%);
+  right: 2.4%;
+  left: 2.4%;
+  height: var(--spot-height, 16.2%);
+  border: 2px solid var(--red);
+  border-radius: 6px;
+  box-shadow: 0 0 0 100vmax rgba(244, 239, 230, .74);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.research:has([data-band='1']:is(:hover, :focus-visible)) .spot {
+  opacity: 1;
+}
+
+.research:has([data-band='2']:is(:hover, :focus-visible)) .spot {
+  --spot-top: 37.6%;
+  --spot-height: 16.2%;
+  opacity: 1;
+}
+
+.research:has([data-band='3']:is(:hover, :focus-visible)) .spot {
+  --spot-top: 54%;
+  --spot-height: 15%;
+  opacity: 1;
+}
+
+.plaque {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  background: var(--ink);
-  padding: 10px 16px;
-  color: var(--paper);
-  font: 500 .6875rem/1 var(--font-sans), sans-serif;
-  letter-spacing: .14em;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 4px 18px;
+  color: var(--ink);
+  font: 400 1.375rem/1.2 var(--font-display), Georgia, serif;
+}
+
+.plaque small {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--ink-soft);
+  font: 500 .625rem/1.4 var(--font-sans), sans-serif;
+  letter-spacing: .15em;
   text-transform: uppercase;
-  white-space: nowrap;
-  translate: -50% 0;
+}
+
+.plaque svg {
+  flex: none;
+  color: var(--red);
+}
+
+.posterMount:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 6px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .posterSheet {
-    transition: rotate .5s var(--ease-out), translate .5s var(--ease-out), box-shadow .5s var(--ease-out);
+  .posterMount {
+    transition: translate .45s var(--ease-out), box-shadow .45s var(--ease-out);
   }
 
-  .posterSheet::before {
-    transition: rotate .5s var(--ease-out);
+  .plaque svg {
+    transition: translate var(--hover-slow) var(--ease-out);
+  }
+
+  .spot {
+    transition: top .45s var(--ease-out), height .45s var(--ease-out), opacity .3s ease;
+  }
+
+  .workshops svg {
+    transition: opacity var(--hover) ease;
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .posterSheet:is(:hover, :focus-visible) {
-    box-shadow: 0 4px 10px rgba(48, 38, 30, .08), 0 40px 80px rgba(48, 38, 30, .2);
-    rotate: 0deg;
-    translate: 0 -5px;
+  .posterMount:is(:hover, :focus-visible) {
+    box-shadow: 0 2px 4px rgba(48, 38, 30, .1), 0 34px 70px rgba(48, 38, 30, .19);
+    translate: 0 -4px;
   }
 
-  .posterSheet:is(:hover, :focus-visible)::before {
-    rotate: -3.6deg;
+  .posterMount:is(:hover, :focus-visible) .plaque svg {
+    translate: 3px -3px;
   }
-}
-
-.research .poster figcaption {
-  margin-top: 36px;
-}
-
-.posterSheet:focus-visible {
-  outline: 2px solid var(--red);
-  outline-offset: 8px;
 }
 
 .copy h2 em {
@@ -395,14 +472,12 @@ a.link:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .intro > *,
-  .portrait {
+  .intro > * {
     animation: arrive var(--enter) var(--ease-out) both;
   }
 
   .intro h1 { animation-delay: var(--step); }
   .roles { animation-delay: calc(2 * var(--step)); }
-  .portrait { animation-delay: calc(3 * var(--step)); }
   .statement { animation-delay: calc(4 * var(--step)); }
   .intro .actions { animation-delay: calc(5 * var(--step)); }
 }
@@ -530,6 +605,10 @@ a.link:focus-visible {
     width: 100%;
   }
 
+  .research .feature {
+    gap: 36px;
+  }
+
   .intro .actions > a:first-child {
     gap: 12px;
     padding: 12px 15px;
@@ -603,21 +682,6 @@ a.link:focus-visible {
     column-gap: 18px;
   }
 
-  .portrait {
-    order: 2;
-    width: min(94%, 460px);
-    margin: clamp(28px, 7vw, 42px) auto 0 0;
-  }
-
-  .portrait > div {
-    aspect-ratio: 1 / 1.04;
-    mask-image: radial-gradient(ellipse 90% 88% at 50% 48%, black 52%, #000e 68%, transparent 94%);
-  }
-
-  .portrait img {
-    object-position: 50% 29%;
-  }
-
   .number {
     display: none;
   }
@@ -642,6 +706,16 @@ a.link:focus-visible {
   .feature img {
     aspect-ratio: 6 / 5;
     object-position: 50% 52%;
+  }
+
+  .research .copy > .actions {
+    margin-top: 0;
+    padding-top: 22px;
+  }
+
+  .research .poster {
+    width: min(100%, 360px);
+    align-self: center;
   }
 
   .feature figcaption {
@@ -679,5 +753,126 @@ a.link:focus-visible {
 
   .roles span + span::before {
     margin-inline: .25em .55em;
+  }
+}
+
+/*
+ * What I do, picked out of the running text: full-strength ink over a thin wash
+ * that fades at both ends, like a dry brush. It is drawn once as the block
+ * arrives and then stays still. No box, no extra spacing, so lines read evenly.
+ */
+.key {
+  background: linear-gradient(
+    90deg,
+    rgba(163, 45, 34, 0),
+    rgba(163, 45, 34, .2) 9%,
+    rgba(163, 45, 34, .13) 78%,
+    rgba(163, 45, 34, 0)
+  ) left bottom 0 / 100% .22em no-repeat;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.label [data-role] {
+  cursor: default;
+}
+
+.copy > ul {
+  margin-top: 28px;
+}
+
+/* Culture Unboxed: moving across the cover leafs through the essay behind it. */
+.moments img.moment {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  object-position: center;
+  opacity: 0;
+}
+
+.moments img.moment[data-shown] {
+  opacity: 1;
+}
+
+.moments > .leaves {
+  display: flex;
+  right: auto;
+  bottom: 20px;
+  left: 20px;
+  width: auto;
+  height: auto;
+  gap: 6px;
+  border-radius: 0;
+  background: none;
+  transform: none;
+}
+
+.leaves i {
+  width: 22px;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(0, 0, 0, .35);
+  opacity: .5;
+}
+
+.leaves i[data-current] {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* A role and its evidence bring each other out. */
+  .copy:has([data-role='coordinate']:hover) .key[data-part='coordinate'],
+  .copy:has([data-role='host']:hover) .key[data-part='host'],
+  .copy:has([data-role='play']:hover) .key[data-part='play'] {
+    color: var(--red);
+  }
+
+  .copy:has([data-part='coordinate']:hover) .label [data-role]:not([data-role='coordinate']),
+  .copy:has([data-part='host']:hover) .label [data-role]:not([data-role='host']),
+  .copy:has([data-part='play']:hover) .label [data-role]:not([data-role='play']),
+  .label:has([data-role]:hover) [data-role]:not(:hover) {
+    opacity: .4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .label [data-role] {
+    transition: opacity .3s ease;
+  }
+
+  .moments img.moment {
+    transition: opacity .5s ease;
+  }
+
+  .leaves i {
+    transition: opacity .3s ease;
+  }
+
+  .key {
+    transition: background-size 1.1s var(--ease-out), color .3s ease;
+  }
+
+  [data-reveal]:not([data-in]) .key {
+    background-size: 0 .22em;
+  }
+
+  /* Only while arriving, so the colour answers the pointer at once afterwards. */
+  [data-reveal][data-in]:not([data-done]) .key {
+    transition-delay: calc(var(--enter-delay, 0ms) + .4s);
+  }
+
+  .hero .statement .key {
+    animation: drawKey 1.1s var(--ease-out) 1s both;
+  }
+}
+
+@keyframes drawKey {
+  from { background-size: 0 .22em; }
+}
+
+@media (max-width: 760px) {
+  .copy > ul {
+    margin-top: 20px;
   }
 }
