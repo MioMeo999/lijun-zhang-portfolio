@@ -4,9 +4,11 @@ import { type MouseEvent, type PointerEvent, type ReactNode, useRef, useState } 
 import Image from 'next/image'
 import { ArrowDown, ArrowUpRight, Maximize2, Play } from 'lucide-react'
 import { cultureUnboxed, cultureUnboxedImages } from '@/data/cultureUnboxed'
-import { steppeReportUrl } from '@/data/portfolioEngagements'
+import { engagementArchive, steppeReportUrl } from '@/data/portfolioEngagements'
 import { HeroPortrait } from './HeroPortrait'
+import { carryPhotoAcross } from './photoTransition'
 import { PosterViewer, type PosterViewerHandle } from './PosterViewer'
+import { Gloss, Seal, SectionSeal } from './SectionSeal'
 import { SourceLinks } from './SourceLinks'
 import styles from './PortfolioOpening.module.css'
 
@@ -54,6 +56,45 @@ const cultureMoments = [
   { file: 'join-in.webp', caption: 'Joining in the dancing' },
 ]
 
+// What a visitor should know within the first screen or two. Every claim is
+// supported by the section it leads to.
+const achievements = [
+  {
+    kind: 'led',
+    label: 'Programmes led',
+    title: 'Echoes of the Steppe',
+    text: 'Coordinated and hosted with Leeds Libraries for the Leeds City of Languages Festival.',
+    href: '#practice',
+  },
+  {
+    kind: 'workshop',
+    label: 'Research funding secured',
+    title: 'Early-career grant',
+    text: 'Awarded by the Healthy Buildings Network, University of Leeds, for three music and dance workshops.',
+    href: '#research',
+  },
+  {
+    kind: 'performance',
+    label: 'International stage and press',
+    title: 'Vision China, London',
+    text: 'Opened China Daily’s forum in an ensemble. My work has also featured on CCTV, CGTN and in People’s Daily.',
+    href: '#media',
+  },
+  {
+    kind: 'community',
+    label: 'Community reach',
+    title: `${engagementArchive.length} events since 2024`,
+    text: 'In libraries, schools, community centres and city festivals across Leeds, York, Manchester and London.',
+    href: '#archive',
+  },
+]
+
+const researchFacts = [
+  ['3', 'workshops led, on campus and in the community'],
+  ['9', 'musicians and dancers brought together'],
+  ['6', 'principles for music-friendly shared spaces'],
+]
+
 type Part = 'coordinate' | 'host' | 'play'
 
 /**
@@ -77,7 +118,12 @@ function Roles({ roles }: { roles: { name: string; part: Part }[] }) {
   )
 }
 
-export function PortfolioOpening() {
+export function PortfolioOpening({
+  onListen,
+}: {
+  /** Plays the first performance video on the page. */
+  onListen: (event: MouseEvent<HTMLAnchorElement>) => void
+}) {
   // 0 is the cover itself; the rest are cultureMoments.
   const [moment, setMoment] = useState(0)
   const leafThrough = (event: PointerEvent<HTMLAnchorElement>) => {
@@ -115,7 +161,7 @@ export function PortfolioOpening() {
           </p>
           <div className={styles.actions}>
             <a href="#practice">Selected work <ArrowDown size={16} aria-hidden="true" /></a>
-            <a className={styles.link} href="#videos">
+            <a className={styles.link} href="#videos" aria-haspopup="dialog" onClick={onListen}>
               <Play size={11} fill="currentColor" aria-hidden="true" /> Hear the guzheng
             </a>
           </div>
@@ -123,10 +169,26 @@ export function PortfolioOpening() {
         <HeroPortrait />
       </section>
 
+      <section className={styles.achievements} aria-label="Highlights">
+        <ul>
+          {achievements.map((item) => (
+            <li key={item.href} data-kind={item.kind} data-reveal="copy">
+              <a href={item.href}>
+                <small>{item.label}</small>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+                <ArrowDown size={15} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="practice" aria-labelledby="selected-work" className={styles.work} data-chapter>
         <div className={styles.heading} id="story">
-          <span className={styles.number} aria-hidden="true">01</span>
+          <Seal sign="作" />
           <h2 id="selected-work">Selected work</h2>
+          <span className={styles.headingGloss}><Gloss reading="zuò" meaning="to make" /></span>
           <a className={styles.link} href="#archive">
             Activity archive <ArrowDown size={15} aria-hidden="true" />
           </a>
@@ -176,6 +238,7 @@ export function PortfolioOpening() {
               className={`${styles.cover} ${styles.moments}`}
               onPointerMove={leafThrough}
               onPointerLeave={() => setMoment(0)}
+              onClick={(event) => carryPhotoAcross(event, event.currentTarget)}
               aria-label="Explore the Culture Unboxed photo essay"
             >
               <Image
@@ -235,19 +298,33 @@ export function PortfolioOpening() {
       <section id="research" className={styles.research} data-chapter aria-labelledby="research-title">
         <div className={styles.feature}>
           <div className={styles.copy} data-reveal="copy">
-            <p className={`${styles.label} ${styles.sectionLabel}`}>
-              <span className={styles.number} aria-hidden="true">02</span>
-              Research · Sonic Belonging
-            </p>
+            <SectionSeal className={styles.researchSeal} sign="问" reading="wèn" meaning="to ask" label="Research · Sonic Belonging" reveal={false} />
             <h2 id="research-title">
               <span>What can you see</span>
               <em>from the back row?</em>
             </h2>
+            <div className={styles.grant}>
+              <Seal sign="研" className={styles.grantSeal} />
+              <p>
+                <small>Research grant secured</small>
+                <strong>Early-Career Researcher Small Grant</strong>
+                Healthy Buildings Network, University of Leeds · 2026
+              </p>
+            </div>
             <p>
-              As a PhD candidate at the University of Leeds, I’m interested in{' '}
-              <Skill>how the layout of a room affects who can take part</Skill>. With support from the Healthy Buildings Network,
-              we explored this question through three music and dance workshops in Leeds.
+              As a PhD candidate at the University of Leeds, I’m interested in how the layout of a
+              room affects who can take part. I <Skill>secured the funding and led the project</Skill>,
+              working with Health for All and the University’s Wellbeing Hub to put the question to
+              the test in three rooms.
             </p>
+            <dl className={styles.facts}>
+              {researchFacts.map(([figure, text]) => (
+                <div key={text}>
+                  <dt>{figure}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
             <ol className={styles.workshops}>
               {researchWorkshops.map((workshop) => (
                 <li key={workshop.band}>

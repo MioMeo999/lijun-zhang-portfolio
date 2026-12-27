@@ -8,7 +8,25 @@
    */
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-quick: cubic-bezier(.32, .72, 0, 1);
+
+  /*
+   * Mineral pigments from Chinese painting, muted to sit on paper. Cinnabar is
+   * the site's own red. Each kind of work has one (see [data-kind]); the -ink
+   * shades are dark enough for small text.
+   */
+  --cinnabar: #a82c22;
+  --azurite: #33688c;
+  --azurite-ink: #28566f;
+  --malachite: #41806a;
+  --malachite-ink: #2c6450;
+  --gamboge: #c48a24;
+  --gamboge-ink: #805409;
 }
+
+[data-kind='performance'] { --pigment: var(--cinnabar); --pigment-ink: var(--cinnabar); }
+[data-kind='workshop'] { --pigment: var(--azurite); --pigment-ink: var(--azurite-ink); }
+[data-kind='community'] { --pigment: var(--malachite); --pigment-ink: var(--malachite-ink); }
+[data-kind='led'] { --pigment: var(--gamboge); --pigment-ink: var(--gamboge-ink); }
 
 html {
   scroll-behavior: smooth;
@@ -35,5 +53,31 @@ select {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/*
+ * Between the homepage and a photo essay the page crossfades, and the photograph
+ * that was followed moves to its new place (see photoTransition.ts).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: .5s;
+    animation-timing-function: var(--ease-quick);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: .32s;
+  }
+
+  ::view-transition-old(essay-photo),
+  ::view-transition-new(essay-photo) {
+    height: 100%;
+    object-fit: cover;
   }
 }

@@ -7,8 +7,8 @@
   isolation: isolate;
 }
 
-.portrait::before,
-.portrait::after,
+.moon,
+.sun,
 .ring {
   position: absolute;
   z-index: -1;
@@ -16,36 +16,82 @@
   border-radius: 50%;
 }
 
-.portrait::before,
-.portrait::after {
-  content: '';
-}
-
-/* The paler disc sits further back, so it moves less. */
-.portrait::before {
-  top: -8%;
-  right: 5%;
-  width: 57%;
-  background: var(--paper-deep);
+/* The moon sits further back than the sun, so it moves less. */
+.moon {
+  top: -9%;
+  right: 1%;
+  width: 66%;
+  background: radial-gradient(circle at 42% 36%, #efe6d6, #e2d6c2 62%, #d9ccb6);
   translate: calc(var(--disc-x) * .5) calc(var(--disc-y) * .5);
 }
 
-.portrait::after,
+.sun,
 .ring {
-  top: 42%;
-  right: -8%;
+  top: 38%;
+  right: -9%;
   width: 24%;
   translate: var(--disc-x) var(--disc-y);
 }
 
-.portrait::after {
-  background: var(--red);
+.sun {
+  background: var(--cinnabar);
 }
 
 .ring {
-  border: 1px solid var(--red);
+  border: 1px solid var(--cinnabar);
   opacity: 0;
   pointer-events: none;
+}
+
+.hills {
+  position: absolute;
+  z-index: -1;
+  right: -15%;
+  bottom: 5%;
+  left: -19%;
+  height: 46%;
+  mask-image: linear-gradient(90deg, transparent, #000 16% 86%, transparent);
+  translate: calc(var(--disc-x) * -.6) 0;
+}
+
+.hills svg {
+  position: absolute;
+  inset: 0 -4%;
+  width: 108%;
+  height: 100%;
+  color: var(--azurite);
+}
+
+.hills svg:nth-child(2) {
+  color: #3a7480;
+}
+
+.hills svg:nth-child(3) {
+  color: var(--malachite);
+}
+
+/* Signed the way a painting is: the subject in brush script, then a name seal. */
+.inscription {
+  display: grid;
+  position: absolute;
+  top: 4%;
+  right: calc(100% + 16px);
+  justify-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.inscription > span:first-child {
+  font: 400 1.9rem/1.1 var(--font-brush), 'Kaiti SC', KaiTi, STKaiti, serif;
+  writing-mode: vertical-rl;
+}
+
+.portrait .signature {
+  width: 32px;
+  height: 32px;
+  padding: 4px 3px;
+  font-size: 12px;
+  line-height: 13px;
 }
 
 .photo {
@@ -105,10 +151,43 @@
     animation: arrive var(--enter) var(--ease-out) calc(3 * var(--step)) both;
   }
 
-  .portrait::before,
-  .portrait::after,
-  .ring {
+  .moon,
+  .sun,
+  .ring,
+  .hills {
     transition: translate .9s var(--ease-out);
+  }
+
+  /*
+   * A slow breath, in and out in about eleven seconds. The hills keep their own
+   * time so the scene never repeats exactly.
+   */
+  .photo {
+    animation: breathe 5.6s ease-in-out infinite alternate;
+    transform-origin: 45% 92%;
+    will-change: scale;
+  }
+
+  .moon {
+    animation: glow 5.6s ease-in-out -1.4s infinite alternate;
+  }
+
+  .hills svg {
+    animation: drift 13s ease-in-out -4s infinite alternate;
+    will-change: translate;
+  }
+
+  .hills svg:nth-child(2) {
+    animation-duration: 10s;
+    animation-direction: alternate-reverse;
+  }
+
+  .hills svg:nth-child(3) {
+    animation-duration: 8s;
+  }
+
+  .portrait:not([data-awake]) :is(.photo, .moon, .hills svg) {
+    animation-play-state: paused;
   }
 }
 
@@ -123,7 +202,31 @@
   }
 }
 
+@keyframes breathe {
+  to { scale: 1.014; }
+}
+
+@keyframes glow {
+  to { scale: 1.035; }
+}
+
+@keyframes drift {
+  from { translate: -1.6% 3px; }
+  to { translate: 1.6% -3px; }
+}
+
+@media (max-width: 1040px) {
+  .inscription {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
+  .hills {
+    right: -11%;
+    left: -6%;
+  }
+
   .portrait {
     --photo-y: 29%;
     order: 2;

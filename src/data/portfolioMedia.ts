@@ -3,6 +3,10 @@ export type PerformanceVideo = {
   title: string
   youtubeId: string
   thumbnailUrl?: string
+  /** YouTube refuses to play this one on other sites, so its card opens YouTube. */
+  youtubeOnly?: boolean
+  /** Where and with whom, when that adds something the title doesn't say. */
+  note?: string
   category: 'Solo' | 'Ensemble' | 'Cross-Cultural' | 'Shorts'
   featured: boolean
 }
@@ -10,16 +14,24 @@ export type PerformanceVideo = {
 export const performanceVideos: PerformanceVideo[] = [
   {
     id: '1',
-    title: 'Guzheng | Dance of Yi People',
+    title: 'Dance of Yi People',
     youtubeId: 'y6bHlgyxbIA',
     category: 'Solo',
     featured: true,
   },
   {
-    id: '9',
-    title: 'Chinese and Western Musical Instruments Ensemble · Super Mario',
-    youtubeId: '6UwP1YRYhyk',
+    id: '11',
+    title: 'Swan · Morin khuur and band',
+    youtubeId: 'xBoeoVMUxXw',
+    note: 'Live at Echoes of the Steppe, with morin khuur, piano, guitar and cajón',
     category: 'Ensemble',
+    featured: true,
+  },
+  {
+    id: '3',
+    title: 'Bai Suzhen at the Foot of Mount Qingcheng',
+    youtubeId: 'RfXDqO6S0Lo',
+    category: 'Solo',
     featured: true,
   },
   {
@@ -30,25 +42,27 @@ export const performanceVideos: PerformanceVideo[] = [
     featured: true,
   },
   {
-    id: '3',
-    title: 'Guzheng | Bai Suzhen at the Foot of Mount Qingcheng',
-    youtubeId: 'RfXDqO6S0Lo',
-    category: 'Solo',
+    id: '2',
+    title: 'Guzheng and Indian dance improvisation',
+    note: 'LUBS Summer Celebration',
+    youtubeId: '1du3kbAu-MU',
+    category: 'Cross-Cultural',
     featured: true,
   },
   {
-    id: '5',
-    title: 'Guzheng + Piano | Liuyang River',
-    youtubeId: 'FyOBZPbyq5s',
-    thumbnailUrl: '/images/videos/liuyang-river.jpg',
-    category: 'Solo',
+    id: '9',
+    title: 'Chinese and Western Musical Instruments Ensemble · Super Mario',
+    youtubeId: '6UwP1YRYhyk',
+    youtubeOnly: true,
+    category: 'Ensemble',
     featured: false,
   },
   {
-    id: '2',
-    title: 'Guzheng & Indian Dance Improvisation at LUBS Summer Celebration',
-    youtubeId: '1du3kbAu-MU',
-    category: 'Cross-Cultural',
+    id: '5',
+    title: 'Liuyang River · Guzheng and piano',
+    youtubeId: 'FyOBZPbyq5s',
+    thumbnailUrl: '/images/videos/liuyang-river.jpg',
+    category: 'Solo',
     featured: false,
   },
   {
@@ -74,7 +88,7 @@ export const performanceVideos: PerformanceVideo[] = [
   },
   {
     id: '10',
-    title: 'Guzheng + Chinese R&B Live',
+    title: 'Guzheng with Chinese R&B, live',
     youtubeId: 'MHH75MJX_ng',
     thumbnailUrl: 'https://i.ytimg.com/vi/MHH75MJX_ng/hqdefault.jpg',
     category: 'Cross-Cultural',

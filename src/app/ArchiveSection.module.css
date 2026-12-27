@@ -1,0 +1,638 @@
+/*
+ * The archive's instrument and the wall of cards under it. Shared section
+ * styles (margins, heading) stay in page.module.css.
+ */
+.archive {
+  position: relative;
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+
+/* The line of verse the instrument is built on, set as an inscription. */
+.verse {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 26px;
+}
+
+.verse blockquote {
+  margin: 0;
+  color: var(--cinnabar);
+  font: 400 clamp(1.7rem, 2.3vw, 2.3rem)/1 var(--font-brush), 'Kaiti SC', KaiTi, STKaiti, serif;
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+
+.verse figcaption {
+  border-left: 1px solid rgba(31, 28, 24, .22);
+  padding-left: 18px;
+  color: var(--ink);
+  font: italic 300 clamp(1.1rem, 1.35vw, 1.35rem)/1.25 var(--font-display), Georgia, serif;
+}
+
+.verse small {
+  display: block;
+  margin-top: 3px;
+  color: #665d52;
+  font: 400 .8125rem/1.4 var(--font-body), Arial, sans-serif;
+}
+
+/* Keys on the left, strings on the right, one row for one row. */
+.instrument {
+  --row: 44px;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+
+.keys button {
+  display: flex;
+  position: relative;
+  width: 100%;
+  height: var(--row);
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: none;
+  padding: 0 18px 0 0;
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 .75rem/1.2 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .12em;
+  text-align: left;
+  text-transform: uppercase;
+  transition: color var(--hover) ease;
+}
+
+.keys button:first-child {
+  height: 40px;
+}
+
+.keys i {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pigment);
+  transition: box-shadow var(--hover) ease;
+}
+
+.keys small {
+  margin-left: auto;
+  color: #665d52;
+  font: 300 1.25rem/1 var(--font-display), Georgia, serif;
+  letter-spacing: 0;
+}
+
+.keys button:is(:hover, [aria-pressed='true']) {
+  color: var(--pigment-ink, var(--cinnabar));
+}
+
+.keys button[aria-pressed='true'] small {
+  color: inherit;
+}
+
+.keys button[aria-pressed='true'] i {
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--pigment);
+}
+
+.keys button:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: -3px;
+}
+
+.years {
+  position: relative;
+  height: 40px;
+}
+
+.years > span {
+  position: absolute;
+  bottom: 9px;
+  color: #665d52;
+  font: 400 .8125rem/1 var(--font-body), Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.years > .eventSlip {
+  z-index: 2;
+  bottom: 4px;
+  background: var(--ink);
+  padding: 8px 13px 9px;
+  color: var(--paper);
+  font: 300 1.125rem/1 var(--font-display), Georgia, serif;
+}
+
+.eventSlip small {
+  margin-left: 9px;
+  opacity: .8;
+  font: 400 .75rem/1 var(--font-body), Arial, sans-serif;
+}
+
+/* The soundboard: paulownia wood, held between two dark end pieces. */
+.strings {
+  position: relative;
+  border-inline: 6px solid #3a2a20;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(91deg, rgba(110, 74, 40, .05) 0 2px, transparent 2px 9px, rgba(110, 74, 40, .035) 9px 10px, transparent 10px 23px),
+    linear-gradient(180deg, #e6d7bf, #dcc9ab);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 14px 30px rgba(48, 38, 30, .1);
+  cursor: pointer;
+}
+
+.string {
+  position: relative;
+  height: var(--row);
+  transition: opacity .35s ease;
+}
+
+.string[data-muted] {
+  opacity: .26;
+}
+
+.string svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.string path {
+  fill: none;
+  stroke: var(--pigment);
+  vector-effect: non-scaling-stroke;
+}
+
+.bridges {
+  position: absolute;
+  inset: 0;
+}
+
+/* A bridge: two feet, one string resting on top. */
+.string i {
+  position: absolute;
+  top: calc(50% - 2px);
+  width: 14px;
+  height: 17px;
+  margin-left: -7px;
+  background: var(--pigment-ink);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 74% 100%, 61% 58%, 39% 58%, 26% 100%, 0 100%);
+  transform-origin: 50% 0;
+}
+
+.string i[data-pointed] {
+  background: var(--ink);
+}
+
+.plumb {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  bottom: 0;
+  width: 1px;
+  background: var(--ink);
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* The wall. */
+.wall {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-auto-rows: 4px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 4px clamp(20px, 2.4vw, 40px);
+  padding-top: 40px;
+}
+
+.card {
+  --tilt: 0deg;
+  position: relative;
+  min-width: 0;
+  grid-column: span var(--cols);
+  padding-top: 26px;
+  color: var(--ink);
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 3px;
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.card:nth-child(5n + 1) { --tilt: -.7deg; }
+.card:nth-child(5n + 2) { --tilt: .5deg; margin-top: 14px; }
+.card:nth-child(5n + 3) { --tilt: -.35deg; margin-top: 4px; }
+.card:nth-child(5n + 4) { --tilt: .65deg; margin-top: 20px; }
+
+.wall[data-sorted] .card {
+  --ratio: 5 / 4;
+  grid-column: span 4;
+}
+
+.cord {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 46%;
+  height: 22px;
+  overflow: visible;
+  translate: -50% 0;
+}
+
+.cord path {
+  fill: none;
+  stroke: var(--pigment);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.pin {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .55), transparent 42%), var(--pigment);
+  box-shadow: 0 4px 8px rgba(48, 38, 30, .28);
+  translate: -50% 0;
+}
+
+.entry {
+  display: block;
+  position: relative;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.entry:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 7px;
+}
+
+/* The rod the picture hangs from, with its two turned ends. */
+.entry::before {
+  display: block;
+  height: 5px;
+  margin-inline: -6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--pigment) 5px, #3a2a20 5px calc(100% - 5px), var(--pigment) calc(100% - 5px));
+  content: '';
+}
+
+.photo {
+  display: block;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: var(--ratio);
+  background: #d7cec1;
+  box-shadow: 0 22px 46px rgba(48, 38, 30, .15), 0 4px 12px rgba(48, 38, 30, .08);
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+/* The title slip, framed with a fine inner line like the label on a bound book. */
+.slip {
+  display: grid;
+  position: relative;
+  gap: 7px;
+  margin: -18px 10px 0 clamp(14px, 1.6vw, 24px);
+  background: #faf6ee;
+  box-shadow: 0 14px 30px rgba(48, 38, 30, .11), 0 1px 2px rgba(48, 38, 30, .1);
+  padding: 18px 19px 19px;
+}
+
+.slip::after {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--pigment);
+  content: '';
+  opacity: .32;
+  pointer-events: none;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #665d52;
+  font: 500 .6875rem/1 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .1em;
+}
+
+.dots,
+.number {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pigment);
+}
+
+.number {
+  margin-left: auto;
+}
+
+.number svg {
+  color: var(--pigment-ink);
+}
+
+.role {
+  color: var(--pigment-ink);
+  font: 500 .6875rem/1.45 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.slip strong {
+  font: 300 clamp(1.3rem, 1.7vw, 1.8rem)/1.06 var(--font-display), Georgia, serif;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.highlight {
+  color: var(--ink);
+  font: 500 .8125rem/1.4 var(--font-body), Arial, sans-serif;
+  text-wrap: balance;
+}
+
+.venue {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #665d52;
+  font: 400 .75rem/1.4 var(--font-body), Arial, sans-serif;
+}
+
+.venue svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.story {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid currentColor;
+  color: var(--cinnabar);
+  font: 500 .8125rem/1.5 var(--font-body), Arial, sans-serif;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  margin-top: 26px;
+}
+
+.foot p {
+  margin: 0;
+  color: #665d52;
+  font: 400 .875rem/1.5 var(--font-body), Arial, sans-serif;
+}
+
+.toggle {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid rgba(31, 28, 24, .3);
+  background: none;
+  padding: 0 24px;
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 .75rem/1 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: border-color var(--hover) ease, background var(--hover) ease, color var(--hover) ease;
+}
+
+.toggle span {
+  font-size: 1.15rem;
+  font-weight: 300;
+}
+
+.toggle:is(:hover, :focus-visible) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform .5s var(--ease-out);
+  }
+
+  .slip,
+  .photo {
+    transition: box-shadow var(--hover-slow) ease;
+  }
+
+  .number svg,
+  .story svg {
+    transition: translate var(--hover-slow) var(--ease-out);
+  }
+
+  /* The bridges are set string by string as the instrument arrives. */
+  [data-reveal][data-in]:not([data-done]) .bridges {
+    animation: setBridges .5s var(--ease-out) calc(var(--n) * 80ms + 140ms) both;
+  }
+}
+
+@keyframes setBridges {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .photo {
+    box-shadow: 0 30px 60px rgba(48, 38, 30, .19), 0 6px 14px rgba(48, 38, 30, .1);
+  }
+
+  .card:hover .slip::after {
+    opacity: .75;
+  }
+
+  .entry:hover :is(.number svg, .story svg) {
+    translate: 2px -2px;
+  }
+}
+
+/* Touched, a hanging picture sways from its pin and comes to rest straight. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    transform: rotate(0deg);
+  }
+
+  .card:hover .entry,
+  .card:hover .cord {
+    animation: sway 1.5s ease-out;
+    transform-origin: 50% -21px;
+  }
+
+  .card:hover .cord {
+    transform-origin: 50% 0;
+  }
+}
+
+@keyframes sway {
+  20% { rotate: .55deg; }
+  45% { rotate: -.32deg; }
+  70% { rotate: .14deg; }
+  100% { rotate: 0deg; }
+}
+
+@media (max-width: 1050px) {
+  .instrument {
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+
+  .card,
+  .wall[data-sorted] .card {
+    grid-column: span 4;
+  }
+}
+
+@media (max-width: 800px) {
+  .verse,
+  .instrument,
+  .foot {
+    margin-inline: var(--gutter);
+  }
+
+  .verse {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .verse figcaption {
+    border: 0;
+    padding: 0;
+  }
+
+  .instrument {
+    grid-template-columns: 164px minmax(0, 1fr);
+  }
+
+  /* 2024 and 2025 start too close together to label both on a phone. */
+  .years > span:first-child {
+    left: 0 !important;
+    translate: 0;
+  }
+
+  .years > span:nth-child(2):not(:last-child) {
+    display: none;
+  }
+
+  .keys button {
+    gap: 9px;
+    padding-right: 12px;
+    letter-spacing: .06em;
+  }
+
+  .strings {
+    border-inline-width: 4px;
+    cursor: default;
+  }
+
+  /* Slim enough that neighbouring bridges stay apart. */
+  .string i {
+    width: 3px;
+    height: 13px;
+    margin-left: -1.5px;
+    border-radius: 0 0 1px 1px;
+    clip-path: none;
+  }
+
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    margin-inline: 16px;
+    padding-top: 34px;
+  }
+
+  .card,
+  .wall[data-sorted] .card {
+    grid-column: span 1;
+  }
+
+  .card[data-phone-wide] {
+    --ratio: 16 / 10;
+    grid-column: span 2;
+  }
+
+  .card:nth-child(5n + 1) { --tilt: -.45deg; }
+  .card:nth-child(5n + 2) { --tilt: .35deg; margin-top: 8px; }
+  .card:nth-child(5n + 4) { --tilt: .4deg; margin-top: 10px; }
+
+  .slip {
+    gap: 6px;
+    margin: -12px 4px 0 8px;
+    padding: 14px 13px 15px;
+  }
+
+  .slip::after {
+    inset: 4px;
+  }
+
+  .meta,
+  .role {
+    letter-spacing: .05em;
+  }
+
+  .slip strong {
+    font-size: clamp(1.125rem, 4.9vw, 1.45rem);
+  }
+
+  .card[data-phone-wide] .slip strong {
+    font-size: clamp(1.4rem, 6vw, 1.75rem);
+  }
+
+  .foot {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toggle {
+    justify-content: space-between;
+  }
+}

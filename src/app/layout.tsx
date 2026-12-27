@@ -5,11 +5,11 @@ import './globals.css'
 const siteUrl = 'https://lijun-zhang-portfolio.vercel.app'
 const siteTitle = 'Lijun Zhang — Cultural Practitioner, Intercultural Facilitator & Guzheng Artist'
 const siteDescription =
-  'Lijun Zhang plans and hosts intercultural events with artists and communities in Leeds. Explore community projects, research on belonging and guzheng performances.'
+  'Lijun Zhang plans and hosts intercultural events with artists and communities in Leeds. Explore cultural programmes, grant-funded research on belonging and guzheng performances.'
 
 // Every typeface is kept in the project, so a build never waits on Google Fonts.
 const structureSans = localFont({
-  src: './fonts/jost-variable.ttf',
+  src: './fonts/jost-variable.woff2',
   weight: '300 500',
   variable: '--font-sans',
   display: 'swap',
@@ -32,6 +32,17 @@ const bodySans = localFont({
   variable: '--font-body',
   display: 'swap',
   adjustFontFallback: 'Arial',
+})
+
+// Brush lettering for the seals and inscriptions, cut down to the characters used
+// (listed in SectionSeal.tsx). A new character needs a new subset.
+const brush = localFont({
+  src: './fonts/mashanzheng-seal.woff2',
+  weight: '400',
+  variable: '--font-brush',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
 })
 
 export const viewport: Viewport = {
@@ -76,6 +87,7 @@ const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Lijun Zhang',
+  alternateName: '张黎钧',
   url: siteUrl,
   image: `${siteUrl}/images/about-portrait.jpg`,
   jobTitle: ['Cultural Practitioner', 'Intercultural Facilitator', 'Guzheng Artist'],
@@ -105,7 +117,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en-GB" className={`${structureSans.variable} ${displaySerif.variable} ${bodySans.variable}`}>
+    <html lang="en-GB" className={`${structureSans.variable} ${displaySerif.variable} ${bodySans.variable} ${brush.variable}`}>
       <body>
         {children}
         <script

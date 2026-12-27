@@ -212,7 +212,7 @@ export function ContactQrCodes() {
               />
             </span>
             <span>{social.name}</span>
-            <small>Tap to enlarge</small>
+            <small>Enlarge</small>
           </a>
         ))}
       </div>

@@ -88,6 +88,7 @@ function useRevealOnArrival(
     // Commit the hidden state with transitions switched off, then release them
     // on the next frame so nothing animates on the way *into* hiding.
     root.classList.add(styles.motionBoot, styles.motionReady)
+    root.dataset.motion = 'ready'
     void root.offsetWidth
     const bootFrame = window.requestAnimationFrame(() => {
       root.classList.remove(styles.motionBoot)
@@ -181,6 +182,7 @@ function useRevealOnArrival(
       observer?.disconnect()
       flight.current.flush = () => {}
       root.classList.remove(styles.motionBoot, styles.motionReady)
+      delete root.dataset.motion
       items.forEach((element) => {
         element.removeAttribute('data-in')
         element.removeAttribute('data-done')

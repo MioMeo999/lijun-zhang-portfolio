@@ -1,10 +1,10 @@
 .story {
-  --paper: #f4efe6;
+  --paper: #f4efe7;
   --ink: #211e19;
   --red: #a32d22;
   --muted: #594f43;
   --rule: #c9bfb1;
-  --gutter: clamp(20px, 4vw, 70px);
+  --gutter: max(5vw, calc((100vw - 1640px) / 2));
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
@@ -41,7 +41,7 @@
 .header nav,
 .wrap,
 .footer {
-  width: min(calc(100% - var(--gutter) * 2), 1320px);
+  width: calc(100% - var(--gutter) * 2);
   margin-inline: auto;
 }
 
@@ -464,5 +464,21 @@
 
   .poster {
     width: 100%;
+  }
+}
+
+/* The photograph a visitor followed here settles into this place. */
+.frames {
+  view-transition-name: essay-photo;
+}
+
+@media (max-width: 800px) {
+  .story {
+    --gutter: 22px;
+  }
+
+  .name,
+  .back {
+    font-size: .6875rem;
   }
 }

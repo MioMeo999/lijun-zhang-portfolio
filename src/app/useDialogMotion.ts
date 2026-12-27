@@ -8,7 +8,7 @@ import { lockPageScroll } from './pageScrollLock'
 const EXIT_FALLBACK_MS = 300
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
+  'a[href], button:not([disabled]), video[controls], iframe, [tabindex]:not([tabindex="-1"])'
 
 /**
  * Shared lifecycle for the page's dialogs: one gesture in, the same gesture out.
@@ -39,6 +39,9 @@ export function useDialogMotion<T>() {
     // Reopened while still leaving: focus is on the trigger by now, bring it back in.
     closeButtonRef.current?.focus({ preventScroll: true })
   }, [])
+
+  /** Changes what an open dialog shows, leaving focus where it is. */
+  const swap = useCallback((value: T) => setItem(value), [])
 
   const close = useCallback(() => {
     if (closeTimerRef.current !== undefined) return
@@ -126,5 +129,5 @@ export function useDialogMotion<T>() {
     }
   }, [isOpen, close])
 
-  return { item, isClosing, open, close, dialogRef, closeButtonRef, onCloseStartRef }
+  return { item, isClosing, open, swap, close, dialogRef, closeButtonRef, onCloseStartRef }
 }

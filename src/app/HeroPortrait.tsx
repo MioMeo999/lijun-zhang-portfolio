@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
+import { NameSeal } from './SectionSeal'
+import { stringAt } from './stringMotion'
 import styles from './HeroPortrait.module.css'
 
 const PHOTO_WIDTH = 1598
@@ -23,16 +25,26 @@ const STRINGS = [
 // On a guzheng, green strings mark the octaves.
 const GREEN_STRING = 3
 
-const SETTLE_MS = 420
-const WOBBLE_MS = 74
 const RING_GAP_MS = 900
+// Left alone, the instrument still sounds a quiet note now and then.
+const IDLE_NOTE_MS = 9000
+
+// Three ranges of hills behind the portrait, far to near, in azurite and malachite.
+const HILLS = [
+  'M0 190C40 170 70 120 110 110S170 150 205 140 270 60 320 52 390 110 430 112 490 78 530 74 600 130 650 134 730 118 760 110V300H0Z',
+  'M0 230C60 214 90 170 150 168S230 206 280 200 370 140 430 142 520 196 580 190 690 150 760 160V300H0Z',
+  'M0 262C80 246 130 220 200 226S330 256 410 244 560 206 640 214 730 232 760 228V300H0Z',
+]
 
 type Vibration = { at: number; swing: number; bend: number }
 
 /**
  * The opening portrait. The strings in the photograph answer the pointer: crossing
- * one sets it vibrating, and the red disc behind sends out a single ring. Nothing
- * runs while the strings are still.
+ * one sets it vibrating, and the red sun behind sends out a single ring.
+ *
+ * The scene also breathes: the picture swells by about one per cent, the moon
+ * answers it and the hills drift. That is all CSS, on layers of its own, and it
+ * stops when the portrait is off screen. The photograph itself is never altered.
  */
 export function HeroPortrait() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -57,8 +69,7 @@ export function HeroPortrait() {
       vibrations.forEach(({ at, swing, bend }, index) => {
         const [x1, y1, x2, y2] = STRINGS[index]
         const [blur, line] = groups[index].children
-        const age = Math.max(0, now - at)
-        const reach = swing * Math.exp(-age / SETTLE_MS)
+        const { reach, offset } = stringAt(now - at, swing)
 
         if (reach < .5) {
           vibrations.delete(index)
@@ -69,8 +80,7 @@ export function HeroPortrait() {
         // A string bows most where it was plucked; the blur is the span it sweeps.
         const x = x1 + (x2 - x1) * bend
         const y = y1 + (y2 - y1) * bend
-        const offset = reach * 2 * Math.cos((age / WOBBLE_MS) * Math.PI * 2)
-        line.setAttribute('d', `M${x1} ${y1}Q${x} ${y + offset} ${x2} ${y2}`)
+        line.setAttribute('d', `M${x1} ${y1}Q${x} ${y + offset * 2} ${x2} ${y2}`)
         blur.setAttribute('d', `M${x1} ${y1}Q${x} ${y + reach * 2} ${x2} ${y2}Q${x} ${y - reach * 2} ${x1} ${y1}Z`)
         groups[index].style.opacity = String(Math.min(1, reach / 4))
       })
@@ -164,8 +174,19 @@ export function HeroPortrait() {
     })
     timers.push(window.setTimeout(sound, 1900))
 
+    const idle = window.setInterval(() => {
+      if (!root.hasAttribute('data-awake') || document.hidden || vibrations.size) return
+      pluck(Math.floor(Math.random() * STRINGS.length), 5, .3 + Math.random() * .4)
+      sound()
+    }, IDLE_NOTE_MS)
+
+    const watch = new IntersectionObserver(([entry]) => root.toggleAttribute('data-awake', entry.isIntersecting))
+    watch.observe(root)
+
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer))
+      window.clearInterval(idle)
+      watch.disconnect()
       window.cancelAnimationFrame(frame)
       root.removeEventListener('pointermove', move)
       root.removeEventListener('pointerdown', press)
@@ -175,7 +196,25 @@ export function HeroPortrait() {
 
   return (
     <div ref={rootRef} className={styles.portrait} data-scroll-media data-scroll-strength="8">
+      <span className={styles.moon} aria-hidden="true" />
+      <span className={styles.sun} aria-hidden="true" />
       <span ref={ringRef} className={styles.ring} aria-hidden="true" />
+      <div className={styles.hills} aria-hidden="true">
+        {HILLS.map((path, index) => (
+          <svg key={path} viewBox="0 0 760 300" preserveAspectRatio="none">
+            <linearGradient id={`hill-${index}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="currentColor" stopOpacity=".78" />
+              <stop offset=".55" stopColor="currentColor" stopOpacity=".26" />
+              <stop offset=".95" stopColor="currentColor" stopOpacity="0" />
+            </linearGradient>
+            <path d={path} fill={`url(#hill-${index})`} />
+          </svg>
+        ))}
+      </div>
+      <p className={styles.inscription} aria-hidden="true">
+        <span lang="zh-Hans">古筝</span>
+        <NameSeal className={styles.signature} />
+      </p>
       <div className={styles.photo}>
         <Image
           src="/images/about-portrait.jpg"

@@ -1,15 +1,39 @@
 import { getImageProps } from 'next/image'
+import type { ArchiveEngagement } from '@/data/portfolioEngagements'
 
 export const formatEngagementDate = (date: string) => {
   const [year, month, day] = date.split('-')
   return `${day}.${month}.${year.slice(2)}`
 }
 
+// Keeps "·" and "×" with the word before them, so no line starts on a separator.
+export const keepSeparators = (text: string) => text.replace(/ ([·×]) /g, '\u00a0$1 ')
+
 // What I did at an event, shown on its card and in its dialog. Entries without a
 // stated role are ones I performed in (each description says so), so the archive
 // always answers "what was your part?" rather than falling back to event-type tags.
 export const engagementRole = (engagement: { role?: string }) =>
   engagement.role ?? 'Guzheng artist'
+
+type Filed = Pick<ArchiveEngagement, 'led' | 'tags'>
+
+// The four kinds of work the archive can be sorted by. Each has a pigment (see
+// [data-kind] in globals.css) and a string on the archive's instrument.
+export const archiveKinds = [
+  { id: 'led', name: 'Led & organised', holds: (item: Filed) => Boolean(item.led) },
+  { id: 'performance', name: 'Performance', holds: (item: Filed) => item.tags.includes('performance') },
+  { id: 'workshop', name: 'Workshops', holds: (item: Filed) => item.tags.includes('workshop') },
+  { id: 'community', name: 'Community', holds: (item: Filed) => item.tags.includes('community') },
+] as const
+
+export type ArchiveKind = (typeof archiveKinds)[number]['id']
+
+export const kindsOf = (item: Filed) => archiveKinds.filter((kind) => kind.holds(item))
+
+// Almost every event has a performance in it, so a card takes the colour of
+// whatever else it was first.
+export const mainKind = (item: Filed): ArchiveKind =>
+  item.led ? 'led' : item.tags.includes('workshop') ? 'workshop' : item.tags.includes('community') ? 'community' : 'performance'
 
 export const describeEngagement = (tags: string[]) => {
   const hasWorkshop = tags.includes('workshop')

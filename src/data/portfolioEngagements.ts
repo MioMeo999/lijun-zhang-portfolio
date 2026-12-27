@@ -14,6 +14,10 @@ export type ArchiveEngagementResource = {
 export type ArchiveEngagement = Omit<Performance, 'description' | 'link'> & {
   link: string
   role?: string
+  /** Events I coordinated, co-organised, presented or led as part of my own project. */
+  led?: boolean
+  /** The one thing worth knowing at a glance. Always backed by the description or its sources. */
+  highlight?: string
   linkLabel?: string
   storyHref?: string
   imageAlt?: string
@@ -30,6 +34,9 @@ export const engagementArchive: ArchiveEngagement[] = [
   {
     id: 'echoes-of-the-steppe-2026',
     role: 'Coordinator · Host · Guzheng artist',
+    led: true,
+    highlight: 'Part of the Leeds City of Languages Festival',
+    videoLink: 'https://www.youtube.com/watch?v=xBoeoVMUxXw',
     date: '2026-11-12',
     venue: 'Leeds City Library, Music Library (1st Floor)',
     event: 'Echoes of the Steppe',
@@ -69,6 +76,8 @@ export const engagementArchive: ArchiveEngagement[] = [
   {
     id: 'discover-the-guzheng-leeds-2026',
     role: 'Presenter · Guzheng artist',
+    led: true,
+    highlight: 'Performed and presented at Leeds City Library',
     date: '2026-10-15',
     venue: 'Leeds City Library, Music Library (1st Floor)',
     event: 'Discover the Guzheng: Sounds and Stories from China',
@@ -111,6 +120,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: 'york-new-student-welcome-2026',
+    highlight: 'Opening performance',
     date: '2026-09-25',
     venue: 'York',
     event: 'York New Student Welcome · 2026',
@@ -128,6 +138,8 @@ export const engagementArchive: ArchiveEngagement[] = [
   {
     id: 'manchester-mid-autumn-2026',
     role: 'Festival team · Guzheng artist',
+    led: true,
+    highlight: 'Covered by CCTV News and Xinhua',
     date: '2026-09-19',
     venue: 'Manchester Chinatown',
     event: 'Manchester Mid-Autumn Festival · 2026',
@@ -162,6 +174,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: 'vision-china-london-2026',
+    highlight: 'Opening performance for China Daily',
     date: '2026-09-17',
     venue: '1 Great George Street, Westminster, London',
     event: 'Vision China · London',
@@ -209,6 +222,9 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: 'summer-celebration-2026',
+    role: 'Project lead · Guzheng artist',
+    led: true,
+    highlight: 'Third workshop of my funded research project',
     date: '2026-06-26',
     venue: 'University of Leeds, Wellbeing Hub',
     event: 'Chinese Melody × Indian Dance',
@@ -230,7 +246,9 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: 'sonic-belonging-2026',
-    role: 'Researcher · Guzheng artist',
+    role: 'Project lead · Researcher · Guzheng artist',
+    led: true,
+    highlight: 'Funded by a research grant I secured',
     date: '2026-06-04',
     venue: 'Wellbeing Hub Lounge, University of Leeds',
     event: 'Sonic Belonging · Traditional Chinese Music Performance',
@@ -288,6 +306,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: '2',
+    highlight: 'More than 600 people attended',
     date: '2026-03-15',
     venue: 'York',
     event: '2026 York Chinese New Year Gala',
@@ -309,6 +328,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: '3',
+    highlight: 'Opened the school’s first Global Impact Day',
     date: '2026-03-11',
     venue: 'Leeds University Business School',
     event: 'LUBS Global Impact Day · Opening Performance',
@@ -400,6 +420,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: '8',
+    highlight: 'Around 120 people over four weeks',
     date: '2026-01-19',
     venue: 'Leeds',
     event: 'Chinese Classical Music & Dance Community Workshops',
@@ -445,6 +466,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: '11',
+    highlight: 'Opening performance',
     date: '2025-07-06',
     venue: 'Anglers Club, Leeds',
     event: 'Leeds Chinese Community School Summer Fair',
@@ -490,6 +512,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: '14',
+    highlight: 'Two sold-out sessions',
     date: '2025-01-29',
     venue: 'Leeds University Business School',
     event: 'Year of the Snake Celebration',
@@ -511,6 +534,7 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: '15',
+    highlight: 'An event for around 300 students',
     date: '2025-02-06',
     venue: 'Harrogate Grammar School',
     event: 'Chinese New Year Workshop & Performance',
