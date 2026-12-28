@@ -74,14 +74,14 @@ export const performanceVideos: PerformanceVideo[] = [
   },
   {
     id: '7',
-    title: '古筝和乐队《月亮代表我的心》',
+    title: 'The Moon Represents My Heart · Guzheng and band',
     youtubeId: 'L9H6VtqMlek',
     category: 'Shorts',
     featured: false,
   },
   {
     id: '8',
-    title: '二胡·古筝《赛马》',
+    title: 'Horse Racing · Erhu and guzheng',
     youtubeId: 'qnjTbQZmFGM',
     category: 'Shorts',
     featured: false,
@@ -97,31 +97,28 @@ export const performanceVideos: PerformanceVideo[] = [
 ]
 
 export type PressItem = {
-  id: string
+  id: 'china-daily' | '1' | '2' | '3'
   name: string
   logoUrl: string
   logoWidth?: number
-  featureImageUrl?: string
-  featureImageAlt?: string
-  needsDarkBackgroundContrast?: boolean
-  mediaLabel?: string
-  screenshotUrl?: string
+  image: { src: string; alt: string; width: number; height: number }
   videoUrl?: string
-  posterUrl?: string
+  link?: string
   linkLabel?: string
-  link: string | null
 }
 
 export const pressItems: PressItem[] = [
   {
     id: 'china-daily',
     name: 'China Daily',
-    logoUrl: '/images/press/china-daily-logo.png',
+    logoUrl: '/images/press/china-daily-mark.png',
     logoWidth: 190,
-    featureImageUrl: '/images/timeline/vision-china-london-2026.jpg',
-    featureImageAlt:
-      'Guzheng, erhu and violin performers on stage at Vision China in London, beneath the event screen and China Daily signage.',
-    mediaLabel: 'Live coverage',
+    image: {
+      src: '/images/timeline/vision-china-london-2026.jpg',
+      alt: 'Guzheng, erhu and violin performers on stage at Vision China in London, beneath the event screen and China Daily signage.',
+      width: 962,
+      height: 532,
+    },
     linkLabel: 'Watch the live coverage',
     link: 'https://x.com/ChinaDaily/status/2100918603499618368',
   },
@@ -130,17 +127,26 @@ export const pressItems: PressItem[] = [
     name: 'CCTV',
     logoUrl: '/images/press/cctv-mark.png',
     logoWidth: 132,
-    needsDarkBackgroundContrast: true,
+    image: {
+      src: '/images/press/cctv-screenshot.png',
+      alt: 'A still from the CCTV-1 evening news: Lijun Zhang, in red traditional dress, plays the guzheng beneath rows of lanterns.',
+      width: 1080,
+      height: 607,
+    },
     videoUrl: '/videos/cctv-coverage.mp4',
-    posterUrl: '/images/press/cctv-screenshot.png',
-    link: null,
   },
   {
     id: '2',
-    name: "People's Daily",
+    name: 'People’s Daily',
     logoUrl: '/images/press/people-daily-mark.png',
     logoWidth: 146,
-    screenshotUrl: '/images/press/people-daily-screenshot.png',
+    image: {
+      src: '/images/press/people-daily-screenshot.png',
+      alt: 'Page 8 of the People’s Daily Overseas Edition, 21 August 2025.',
+      width: 1001,
+      height: 1335,
+    },
+    linkLabel: 'Read the report (in Chinese)',
     link: 'https://paper.people.com.cn/rmrbhwb/pc/content/202508/21/content_30098228.html',
   },
   {
@@ -148,8 +154,43 @@ export const pressItems: PressItem[] = [
     name: 'CGTN',
     logoUrl: '/images/press/cgtn-mark.png',
     logoWidth: 142,
+    image: {
+      src: '/images/press/cgtn-screenshot.png',
+      alt: 'A still from CGTN’s The World Today: Lijun Zhang, in red, plays the guzheng in Manchester’s Chinatown.',
+      width: 2024,
+      height: 1138,
+    },
     videoUrl: '/videos/cgtn-mid-autumn-clip.mp4',
-    posterUrl: '/images/press/cgtn-screenshot.png',
+    linkLabel: 'Read the CGTN report',
     link: 'https://newseu.cgtn.com/news/2025-10-06/Manchester-s-Mid-Autumn-festival-celebrates-China-UK-friendship-1HedEuOxHbi/p.html',
+  },
+]
+
+/** Reports on events in the archive, from outlets without a page of their own in the press section. */
+export const furtherCoverage = [
+  {
+    outlet: 'Xinhua',
+    event: 'Manchester Mid-Autumn Festival, 2026',
+    link: 'https://www.news.cn/20260921/ea47ac3f95a4486594e93a1cf4ae8449/c.html',
+  },
+  {
+    outlet: 'CCTV News',
+    event: 'Manchester Mid-Autumn Festival, 2026',
+    link: 'https://tv.cctv.com/2026/09/25/VIDEX5ALfncoardo4YFy58Kw260925.shtml',
+  },
+  {
+    outlet: 'CHISA',
+    event: 'York New Student Welcome, 2026',
+    link: 'http://www.chisa.edu.cn/exclusive/202610/t20261008_2111527816.html',
+  },
+  {
+    outlet: 'South Leeds Life',
+    event: 'Lychee Red’s Year of the Horse celebration, 2026',
+    link: 'https://southleedslife.com/lychee-red-welcome-the-year-of-the-horse/',
+  },
+  {
+    outlet: 'Oushinet',
+    event: 'Lihua Education Chinese School awards, 2024',
+    link: 'https://www.oushinet.com/static/content/qj/qjnews/2024-07-12/1261358645863555807.html',
   },
 ]

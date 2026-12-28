@@ -8,7 +8,7 @@ import { engagementArchive, steppeReportUrl } from '@/data/portfolioEngagements'
 import { HeroPortrait } from './HeroPortrait'
 import { carryPhotoAcross } from './photoTransition'
 import { PosterViewer, type PosterViewerHandle } from './PosterViewer'
-import { Gloss, Seal, SectionSeal } from './SectionSeal'
+import { Seal, SectionSeal } from './SectionSeal'
 import { SourceLinks } from './SourceLinks'
 import styles from './PortfolioOpening.module.css'
 
@@ -186,9 +186,8 @@ export function PortfolioOpening({
 
       <section id="practice" aria-labelledby="selected-work" className={styles.work} data-chapter>
         <div className={styles.heading} id="story">
-          <Seal sign="作" />
+          <Seal sign="策划" />
           <h2 id="selected-work">Selected work</h2>
-          <span className={styles.headingGloss}><Gloss reading="zuò" meaning="to make" /></span>
           <a className={styles.link} href="#archive">
             Activity archive <ArrowDown size={15} aria-hidden="true" />
           </a>
@@ -298,13 +297,12 @@ export function PortfolioOpening({
       <section id="research" className={styles.research} data-chapter aria-labelledby="research-title">
         <div className={styles.feature}>
           <div className={styles.copy} data-reveal="copy">
-            <SectionSeal className={styles.researchSeal} sign="问" reading="wèn" meaning="to ask" label="Research · Sonic Belonging" reveal={false} />
+            <SectionSeal className={styles.researchSeal} sign="研究" label="Research · Sonic Belonging" reveal={false} />
             <h2 id="research-title">
               <span>What can you see</span>
               <em>from the back row?</em>
             </h2>
             <div className={styles.grant}>
-              <Seal sign="研" className={styles.grantSeal} />
               <p>
                 <small>Research grant secured</small>
                 <strong>Early-Career Researcher Small Grant</strong>

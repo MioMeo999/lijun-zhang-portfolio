@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { readDurationMs } from './motionUtils'
 import { lockPageScroll } from './pageScrollLock'
-import { Seal } from './SectionSeal'
+import { SurnameSeal } from './SectionSeal'
 import { useGlidingMark } from './useGlidingMark'
 import styles from './page.module.css'
 
@@ -122,7 +122,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <a href="#home" className={styles.skipLink}>Skip to content</a>
       <a href="#home" className={styles.identity} aria-label="Lijun Zhang, home">
-        <Seal sign="张" className={styles.brandSeal} />
+        <SurnameSeal />
         <strong>LIJUN ZHANG</strong>
       </a>
 

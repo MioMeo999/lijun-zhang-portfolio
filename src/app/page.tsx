@@ -1,22 +1,21 @@
 'use client'
 
-import { type MouseEvent, useCallback, useRef } from 'react'
-import Image from 'next/image'
+import { useCallback, useRef } from 'react'
 import {
   ArrowUpRight,
   CalendarDays,
   createLucideIcon,
   Mail,
   MapPin,
-  Play,
 } from 'lucide-react'
-import { performanceVideos, type PerformanceVideo } from '@/data/portfolioMedia'
+import { performanceVideos } from '@/data/portfolioMedia'
 import styles from './page.module.css'
 import { ArchiveSection } from './ArchiveSection'
 import { CopyEmail } from './CopyEmail'
 import { PressSection } from './PressSection'
 import { SiteHeader } from './SiteHeader'
-import { isPlainClick, VideoModal, type VideoModalHandle, youtubeUrl } from './VideoModal'
+import { isPlainClick, VideoModal, type VideoModalHandle } from './VideoModal'
+import { type PlayVideo, VideoProgramme } from './VideoProgramme'
 import { PortfolioOpening } from './PortfolioOpening'
 import { ContactQrCodes } from './ContactQrCodes'
 import { NameSeal, SectionSeal } from './SectionSeal'
@@ -58,41 +57,6 @@ const enquiries = [
   href: `mailto:zhanglijun109@gmail.com?subject=${encodeURIComponent(subject)}`,
 }))
 
-const featuredVideos = performanceVideos.filter((video) => video.featured)
-const additionalVideos = performanceVideos.filter((video) => !video.featured)
-
-type PlayVideo = (video: PerformanceVideo, event: MouseEvent<HTMLAnchorElement>) => void
-
-function VideoCard({ video, isLead, onPlay }: { video: PerformanceVideo; isLead?: boolean; onPlay: PlayVideo }) {
-  return (
-    <a
-      href={youtubeUrl(video.youtubeId)}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-reveal="visual"
-      className={isLead ? styles.videoLead : undefined}
-      aria-label={`Watch ${video.title}${video.youtubeOnly ? ' on YouTube (opens in a new tab)' : ''}`}
-      aria-haspopup={video.youtubeOnly ? undefined : 'dialog'}
-      onClick={video.youtubeOnly ? undefined : (event) => onPlay(video, event)}
-    >
-      <div className={styles.videoThumb}>
-        <Image
-          src={video.thumbnailUrl ?? `https://i.ytimg.com/vi/${video.youtubeId}/maxresdefault.jpg`}
-          alt=""
-          fill
-          sizes={isLead ? '(max-width: 800px) 90vw, 60vw' : '(max-width: 800px) 90vw, 31vw'}
-        />
-        <span className={styles.videoPlay}><Play size={18} fill="currentColor" /></span>
-      </div>
-      <div className={styles.videoInfo}>
-        <span>{video.category}{video.youtubeOnly && '\u00a0· on YouTube'}</span>
-        <h3>{video.title}</h3>
-        {video.note && <p>{video.note}</p>}
-      </div>
-    </a>
-  )
-}
-
 export default function InkResonancePage() {
   const siteRef = useRef<HTMLDivElement>(null)
   const scrollProgressRef = useRef<HTMLSpanElement>(null)
@@ -117,13 +81,13 @@ export default function InkResonancePage() {
       <SiteHeader />
 
       <main>
-        <PortfolioOpening onListen={(event) => playVideo(featuredVideos[0], event)} />
+        <PortfolioOpening onListen={(event) => playVideo(performanceVideos[0], event)} />
 
         <ArchiveSection />
 
         <section id="videos" className={styles.videos} data-chapter>
           <div className={styles.videosHead}>
-            <SectionSeal sign="听" reading="tīng" meaning="to listen" label="Performance videos" />
+            <SectionSeal sign="听筝" label="Performance videos" />
             <div data-reveal="heading">
               <span data-reveal-line>Guzheng · Solo and ensemble</span>
               <h2>
@@ -137,30 +101,14 @@ export default function InkResonancePage() {
             </p>
           </div>
 
-          <div className={styles.videoGrid}>
-            {featuredVideos.map((video, index) => (
-              <VideoCard key={video.id} video={video} isLead={index === 0} onPlay={playVideo} />
-            ))}
-          </div>
-
-          <details className={styles.videoMore}>
-            <summary>
-              View the complete collection · {performanceVideos.length}
-              <span aria-hidden="true">+</span>
-            </summary>
-            <div className={`${styles.videoGrid} ${styles.videoGridExpanded}`}>
-              {additionalVideos.map((video) => (
-                <VideoCard key={video.id} video={video} onPlay={playVideo} />
-              ))}
-            </div>
-          </details>
+          <VideoProgramme onPlay={playVideo} />
         </section>
 
         <PressSection onPlay={(video, trigger) => videoModalRef.current?.open(video, trigger)} />
 
         <section id="contact" className={styles.contact} data-chapter>
           <div className={styles.contactTopline} data-reveal="marker">
-            <SectionSeal sign="聚" reading="jù" meaning="to gather" label="Contact" reveal={false} />
+            <SectionSeal sign="雅集" label="Contact" reveal={false} />
             <span>Events · Workshops · Performance</span>
           </div>
           <h2 data-reveal="heading">

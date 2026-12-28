@@ -1,32 +1,81 @@
 .seal,
+.event,
+.surname,
 .nameSeal {
   flex: none;
-  border-radius: 4px 5px 4px 6px;
-  background: var(--cinnabar);
-  box-shadow: inset 0 0 0 2px var(--cinnabar), inset 0 0 0 3px rgba(248, 241, 230, .42);
-  color: #f8f1e6;
-  font-family: var(--font-brush), 'Kaiti SC', KaiTi, STKaiti, serif;
-  font-weight: 400;
+  font-family: var(--font-song), 'Songti SC', SimSun, serif;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
+/* Relief: the characters and the border take the paste, the ground stays paper. */
 .seal {
+  border: 1.5px solid var(--seal, var(--cinnabar));
+  border-radius: 2px 1px 2px 1px;
+  padding: 4px 3px;
+  color: var(--seal, var(--cinnabar));
+  font-size: 15px;
+  line-height: 17px;
+  writing-mode: vertical-rl;
+}
+
+/* Intaglio: the ground takes the paste and the characters stay paper. */
+.surname,
+.nameSeal {
+  border-radius: 2px 1px 2px 1px;
+  background: var(--cinnabar);
+  color: #f8f1e6;
+}
+
+/* Leisure seals: two characters, in one of four cuts. */
+.event {
   display: grid;
-  width: 38px;
-  height: 38px;
+  box-sizing: border-box;
+  width: 1.8em;
+  height: 2.75em;
+  place-content: center;
+  border: .1em solid var(--cinnabar);
+  border-radius: 2px 1px 2px 1px;
+  color: var(--cinnabar);
+  font-size: 14px;
+  line-height: 1.1;
+  writing-mode: vertical-rl;
+}
+
+.event:is([data-shape='intaglio'], [data-shape='oval']) {
+  background: var(--cinnabar);
+  color: #f8f1e6;
+}
+
+.event[data-shape='oval'] {
+  width: 1.95em;
+  height: 3.05em;
+  border-radius: 50%;
+}
+
+.event[data-shape='round'] {
+  width: 2.8em;
+  height: 2.8em;
+  border-radius: 50%;
+}
+
+.surname {
+  display: grid;
+  width: 28px;
+  height: 28px;
   place-items: center;
-  font-size: 1.5rem;
+  font-size: 18px;
   line-height: 1;
 }
 
 /* Two columns, right to left, as a name seal is read. */
 .nameSeal {
   display: block;
-  width: 46px;
-  height: 46px;
-  padding: 6px 5px;
-  font-size: 17px;
-  line-height: 18px;
+  width: 42px;
+  height: 42px;
+  padding: 4px;
+  font-size: 16px;
+  line-height: 17px;
   text-align: center;
   word-break: break-all;
   writing-mode: vertical-rl;
@@ -44,18 +93,4 @@
   letter-spacing: .16em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.gloss {
-  display: block;
-  margin-top: 3px;
-  opacity: .78;
-  font: 400 .8125rem/1.3 var(--font-body), Arial, sans-serif;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.gloss i {
-  font-style: normal;
-  font-weight: 500;
 }

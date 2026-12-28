@@ -33,12 +33,13 @@
   translate: var(--disc-x) var(--disc-y);
 }
 
+/* Gold leaf rather than red: a plain red disc would read as another country's flag. */
 .sun {
-  background: var(--cinnabar);
+  background: radial-gradient(circle at 36% 30%, #dcbd80, #c39c56 58%, #b0873f);
 }
 
 .ring {
-  border: 1px solid var(--cinnabar);
+  border: 1px solid #b0873f;
   opacity: 0;
   pointer-events: none;
 }
@@ -70,7 +71,7 @@
   color: var(--malachite);
 }
 
-/* Signed the way a painting is: the subject in brush script, then a name seal. */
+/* Signed the way a painting is: its subject, then a name seal. */
 .inscription {
   display: grid;
   position: absolute;
@@ -82,14 +83,15 @@
 }
 
 .inscription > span:first-child {
-  font: 400 1.9rem/1.1 var(--font-brush), 'Kaiti SC', KaiTi, STKaiti, serif;
+  font: 600 1.65rem/1.1 var(--font-song), 'Songti SC', SimSun, serif;
+  letter-spacing: .12em;
   writing-mode: vertical-rl;
 }
 
 .portrait .signature {
   width: 32px;
   height: 32px;
-  padding: 4px 3px;
+  padding: 3px;
   font-size: 12px;
   line-height: 13px;
 }

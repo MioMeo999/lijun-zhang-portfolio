@@ -1,14 +1,40 @@
+import { archiveSeals } from '@/data/archiveSeals'
 import styles from './SectionSeal.module.css'
 
 /*
- * The brush font holds only these characters:
- * 作问忆听闻聚 (sections) 张黎钧印 (name seal) 古筝 (portrait)
- * 一弦一柱思华年 (archive) 研 (grant)
+ * Chinese appears on the site only where it would on a real object: as a seal or
+ * as an inscription. A section's seal says in Chinese what the label beside it
+ * says in English, so it needs no gloss.
+ *
+ *   策划 selected work: planning and curating      研究 research
+ *   纪事 archive: a record of events               报道 press
+ *   听筝 videos: "Listening to the Zheng", the title of a Tang poem by Li Duan
+ *   雅集 contact: a gathering for music, poetry and good company
+ *
+ * Every event in the archive has a seal of its own as well (archiveSeals.ts). The
+ * seal font (see layout.tsx) holds only the characters used; a new one needs a
+ * new subset.
  */
 
-/** One character, cut like a seal. Decorative: its meaning is always written beside it. */
-export function Seal({ sign, className = '' }: { sign: string; className?: string }) {
-  return <span className={`${styles.seal} ${className}`} lang="zh-Hans" aria-hidden="true">{sign}</span>
+/** A section's two-character seal, cut in relief: red characters inside a red border. */
+export function Seal({ sign }: { sign: string }) {
+  return <span className={styles.seal} lang="zh-Hans" aria-hidden="true">{sign}</span>
+}
+
+/** The seal of one event in the archive. Its size follows the font size. */
+export function EventSeal({ id, className = '' }: { id: string; className?: string }) {
+  const seal = archiveSeals[id]
+  if (!seal) return null
+  return (
+    <span className={`${styles.event} ${className}`} data-shape={seal.shape} lang="zh-Hans" aria-hidden="true">
+      {seal.sign}
+    </span>
+  )
+}
+
+/** The surname alone, for the header. */
+export function SurnameSeal({ className = '' }: { className?: string }) {
+  return <span className={`${styles.surname} ${className}`} lang="zh-Hans" aria-hidden="true">张</span>
 }
 
 /** 张黎钧印, "seal of Zhang Lijun", read down the right column and then the left. */
@@ -16,27 +42,14 @@ export function NameSeal({ className = '' }: { className?: string }) {
   return <span className={`${styles.nameSeal} ${className}`} lang="zh-Hans" aria-hidden="true">张黎钧印</span>
 }
 
-/** How the seal's character is said, and what it means. */
-export function Gloss({ reading, meaning }: { reading: string; meaning: string }) {
-  return (
-    <small className={styles.gloss}>
-      <i lang="zh-Latn-pinyin">{reading}</i>, {meaning}
-    </small>
-  )
-}
-
-/** Opens a section: a seal, the section's name, and what the character says. */
+/** Opens a section: its seal and its name. */
 export function SectionSeal({
   sign,
-  reading,
-  meaning,
   label,
   className = '',
   reveal = true,
 }: {
   sign: string
-  reading: string
-  meaning: string
   label: string
   className?: string
   reveal?: boolean
@@ -44,10 +57,7 @@ export function SectionSeal({
   return (
     <div className={`${styles.marker} ${className}`} data-reveal={reveal ? 'marker' : undefined}>
       <Seal sign={sign} />
-      <p>
-        {label}
-        <Gloss reading={reading} meaning={meaning} />
-      </p>
+      <p>{label}</p>
     </div>
   )
 }

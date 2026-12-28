@@ -1,4 +1,5 @@
-Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+Noto Serif SC, (c) 2017-2023 Adobe (http://www.adobe.com/).
+noto-serif-sc-seal.woff is a subset of it, fixed at weight 600.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

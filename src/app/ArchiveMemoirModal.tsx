@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  type CSSProperties,
   type Ref,
   type RefObject,
   type TouchEvent,
@@ -10,19 +11,23 @@ import {
   useState,
 } from 'react'
 import Image from 'next/image'
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
+import { archiveSeals } from '@/data/archiveSeals'
 import type { ArchiveEngagement } from '@/data/portfolioEngagements'
 import {
   describeEngagement,
   engagementRole,
-  formatEngagementDate,
+  formatLongDate,
+  keepSeparators,
   mainKind,
   MEMOIR_MODAL_SIZES,
+  photoPosition,
+  photoRatio,
   preloadMemoirImage,
-  wideArchiveImages,
 } from './archiveShared'
+import { EventSeal } from './SectionSeal'
 import { useDialogMotion } from './useDialogMotion'
-import styles from './page.module.css'
+import styles from './ArchiveMemoirModal.module.css'
 
 export type ArchiveMemoirModalHandle = {
   open: (item: ArchiveEngagement, trigger: HTMLElement | null) => void
@@ -75,6 +80,13 @@ export function ArchiveMemoirModal({
   )
 }
 
+/**
+ * An event as a handscroll. The two rollers part and the scroll opens between
+ * them: the photograph mounted on silk in the colour of that kind of work, then
+ * the paper joined after it, where the colophon and the seal go. On a phone it is
+ * a hanging scroll and unrolls downwards. Stepping to another event rolls on in
+ * the direction of travel.
+ */
 function MemoirDialog({
   item: { engagement, previous },
   items,
@@ -92,15 +104,18 @@ function MemoirDialog({
   dialogRef: RefObject<HTMLDivElement | null>
   closeButtonRef: RefObject<HTMLButtonElement | null>
 }) {
-  const panelRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
+  // The event whose entrance has played out; until then the one being left stays beneath it.
+  const [settled, setSettled] = useState<string>()
   const index = items.indexOf(engagement)
   const newer = items[index - 1]
   const earlier = items[index + 1]
+  const direction = previous && items.indexOf(previous) > index ? -1 : 1
 
   // Its neighbours are the likeliest next request.
   useEffect(() => {
-    panelRef.current?.scrollTo({ top: 0, behavior: 'instant' })
+    sheetRef.current?.scrollTo({ top: 0, behavior: 'instant' })
     if (newer) preloadMemoirImage(newer.images[0])
     if (earlier) preloadMemoirImage(earlier.images[0])
   }, [newer, earlier])
@@ -118,24 +133,12 @@ function MemoirDialog({
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? earlier : newer)
   }
 
-  const resources = [
-    ...(engagement.storyHref
-      ? [{ label: 'Read the photo essay', href: engagement.storyHref }]
-      : []),
-    {
-      label: engagement.linkLabel ?? 'Read the full event',
-      href: engagement.link,
-    },
-    ...(engagement.externalResources ?? []),
-    ...(engagement.videoLink
-      ? [{ label: 'Watch performance video', href: engagement.videoLink }]
-      : []),
-  ]
-
   return (
     <div
       ref={dialogRef}
-      className={`${styles.memoirModal} ${isClosing ? styles.memoirModalClosing : ''}`}
+      className={styles.dialog}
+      data-closing={isClosing ? '' : undefined}
+      data-kind={mainKind(engagement)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="memoir-modal-title"
@@ -144,112 +147,162 @@ function MemoirDialog({
         if (event.key === 'ArrowRight') step(earlier)
       }}
     >
-      <button
-        type="button"
-        className={styles.memoirModalBackdrop}
-        onClick={close}
-        tabIndex={-1}
-        aria-label="Close memory"
-      />
-      <div
-        ref={panelRef}
-        className={styles.memoirModalPanel}
-        role="region"
-        aria-label="Activity details"
-        tabIndex={0}
-      >
-        <button
-          type="button"
-          className={styles.memoirModalClose}
-          ref={closeButtonRef}
-          onClick={close}
-          aria-label="Close memory"
-        >
-          <X size={19} />
-        </button>
+      <button type="button" className={styles.backdrop} onClick={close} tabIndex={-1} aria-label="Close event" />
+      <button type="button" className={styles.close} ref={closeButtonRef} onClick={close} aria-label="Close event">
+        <X size={20} aria-hidden="true" />
+      </button>
+
+      <div className={styles.scroll}>
         <div
-          className={styles.memoirModalImageFrame}
+          ref={sheetRef}
+          className={styles.sheet}
+          role="region"
+          aria-label="Event details"
+          tabIndex={0}
           onTouchStart={(event) => {
             const touch = event.touches.length === 1 ? event.touches[0] : null
             touchStart.current = touch && { x: touch.clientX, y: touch.clientY }
           }}
           onTouchEnd={endSwipe}
         >
-          {/* The photo being left stays underneath, so the next one fades over it. */}
-          {previous && <MemoirPhoto key={previous.id} engagement={previous} isLeaving />}
-          <MemoirPhoto key={engagement.id} engagement={engagement} />
+          {previous && settled !== engagement.id && <Leaf key={previous.id} engagement={previous} isLeaving />}
+          <Leaf
+            key={engagement.id}
+            engagement={engagement}
+            direction={previous && direction}
+            onSettled={() => setSettled(engagement.id)}
+          />
         </div>
-        <div
-          key={engagement.id}
-          className={styles.memoirModalCopy}
-          data-stepped={previous ? '' : undefined}
-          data-kind={mainKind(engagement)}
-        >
-          <span>
-            {formatEngagementDate(engagement.date)} · {engagementRole(engagement)}
-          </span>
-          <h3 id="memoir-modal-title">{engagement.event}</h3>
-          {engagement.modalCopy && (
-            <p className={styles.memoirModalSubtitle}>{engagement.modalCopy.subtitle}</p>
-          )}
-          <p>{engagement.modalCopy?.description ?? describeEngagement(engagement.tags)}</p>
-          {engagement.highlight && <p className={styles.memoirModalHighlight}>{engagement.highlight}</p>}
-          <small>{engagement.venue}</small>
-          <div className={styles.memoirModalActions}>
-            {resources.map((resource) => {
-              const isInternal = resource.href.startsWith('/')
-              return (
-                <a
-                  key={resource.href}
-                  href={resource.href}
-                  target={isInternal ? undefined : '_blank'}
-                  rel="noopener noreferrer"
-                  aria-label={`${resource.label} for ${engagement.event}${isInternal ? '' : ' (opens in a new tab)'}`}
-                >
-                  {resource.label} {isInternal ? <ArrowRight size={15} /> : <ArrowUpRight size={15} />}
-                </a>
-              )
-            })}
-          </div>
-        </div>
-        <div className={styles.memoirModalSteps}>
-          {/* aria-disabled rather than disabled, so reaching an end doesn't drop the focus. */}
-          <button type="button" onClick={() => step(newer)} aria-disabled={!newer}>
-            <ArrowLeft size={15} aria-hidden="true" /> Newer
-          </button>
-          <span aria-live="polite" aria-label={`${engagement.event}, ${index + 1} of ${items.length}`}>
-            {String(index + 1).padStart(2, '0')} / {items.length}
-          </span>
-          <button type="button" onClick={() => step(earlier)} aria-disabled={!earlier}>
-            Earlier <ArrowRight size={15} aria-hidden="true" />
-          </button>
-        </div>
+        <span className={styles.roller} aria-hidden="true"><i /></span>
+        <span className={styles.roller} aria-hidden="true"><i /></span>
+      </div>
+
+      <div className={styles.steps}>
+        <StepButton to={newer} onStep={step}>
+          <ArrowLeft size={17} aria-hidden="true" />
+          <span><small>Newer</small>{newer && <strong>{keepSeparators(newer.event)}</strong>}</span>
+        </StepButton>
+        <span className={styles.count} aria-live="polite" aria-label={`${engagement.event}, ${index + 1} of ${items.length}`}>
+          {String(index + 1).padStart(2, '0')} / {items.length}
+        </span>
+        <StepButton to={earlier} onStep={step}>
+          <span><small>Earlier</small>{earlier && <strong>{keepSeparators(earlier.event)}</strong>}</span>
+          <ArrowRight size={17} aria-hidden="true" />
+        </StepButton>
       </div>
     </div>
   )
 }
 
-function MemoirPhoto({ engagement, isLeaving = false }: { engagement: ArchiveEngagement; isLeaving?: boolean }) {
-  // The photo is a larger file than the card's thumbnail. Until it has decoded,
-  // the thumbnail stands in beneath it and the sharp photo fades up over it, so
-  // the panel is never an empty dark slab.
-  const [photoReady, setPhotoReady] = useState(false)
-  const [thumbSrc] = useState(() => thumbnailOf(engagement))
-  const isWide = wideArchiveImages.has(engagement.images[0])
+/** Names the neighbouring event and shows its photograph, so stepping is a choice, not a guess. */
+function StepButton({
+  to,
+  onStep,
+  children,
+}: {
+  to: ArchiveEngagement | undefined
+  onStep: (to: ArchiveEngagement | undefined) => void
+  children: React.ReactNode
+}) {
+  return (
+    // aria-disabled rather than disabled, so reaching an end doesn't drop the focus.
+    <button type="button" onClick={() => onStep(to)} aria-disabled={!to}>
+      {to && (
+        <Image key={to.id} src={to.images[0]} alt="" width={64} height={48} sizes="64px" style={{ objectPosition: photoPosition(to) }} />
+      )}
+      {children}
+    </button>
+  )
+}
+
+function Leaf({
+  engagement,
+  isLeaving = false,
+  direction,
+  onSettled,
+}: {
+  engagement: ArchiveEngagement
+  isLeaving?: boolean
+  /** Which way the reader stepped to get here; undefined when the scroll was just opened. */
+  direction?: 1 | -1
+  onSettled?: () => void
+}) {
+  const seal = archiveSeals[engagement.id]
+  const resources = [
+    ...(engagement.storyHref ? [{ label: 'Read the photo essay', href: engagement.storyHref }] : []),
+    { label: engagement.linkLabel ?? 'Read the full event', href: engagement.link },
+    ...(engagement.videoLink ? [{ label: 'Watch the performance', href: engagement.videoLink, isVideo: true }] : []),
+    ...(engagement.externalResources ?? []),
+  ]
 
   return (
     <div
-      className={`${styles.memoirModalImage} ${isWide ? styles.memoirModalImageWide : ''}`}
+      className={styles.leaf}
+      data-kind={mainKind(engagement)}
+      data-stepped={direction && !isLeaving ? '' : undefined}
+      data-leaving={isLeaving ? '' : undefined}
       aria-hidden={isLeaving || undefined}
+      inert={isLeaving}
+      style={{ '--ratio': photoRatio(engagement), '--from': direction ?? 1 } as CSSProperties}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) onSettled?.()
+      }}
     >
-      {isWide && thumbSrc && (
-        // The backdrop is blurred to a wash, so the small thumbnail is all it needs.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={thumbSrc} alt="" aria-hidden="true" className={styles.memoirModalImageBackdrop} />
-      )}
+      <div className={styles.mounting}>
+        <MemoirPhoto engagement={engagement} />
+      </div>
+      <div className={styles.paper}>
+        <p className={styles.date}><time dateTime={engagement.date}>{formatLongDate(engagement.date)}</time></p>
+        <h3 id={isLeaving ? undefined : 'memoir-modal-title'}>{keepSeparators(engagement.event)}</h3>
+        {engagement.modalCopy && <p className={styles.subtitle}>{engagement.modalCopy.subtitle}</p>}
+        <p className={styles.description}>
+          {engagement.modalCopy?.description ?? describeEngagement(engagement.tags)}
+        </p>
+        <dl className={styles.facts}>
+          <div><dt>My part</dt><dd>{keepSeparators(engagementRole(engagement))}</dd></div>
+          {engagement.highlight && <div><dt>Of note</dt><dd>{engagement.highlight}</dd></div>}
+          <div><dt>Where</dt><dd>{engagement.venue}</dd></div>
+        </dl>
+        <ul className={styles.resources}>
+          {resources.map(({ label, href, ...resource }) => {
+            const isInternal = href.startsWith('/')
+            const Icon = 'isVideo' in resource ? Play : isInternal ? ArrowRight : ArrowUpRight
+            return (
+              <li key={href}>
+                <a
+                  href={href}
+                  target={isInternal ? undefined : '_blank'}
+                  rel="noopener noreferrer"
+                  aria-label={`${label} for ${engagement.event}${isInternal ? '' : ' (opens in a new tab)'}`}
+                >
+                  {label} <Icon size={15} aria-hidden="true" />
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+        {seal && (
+          <p className={styles.colophon}>
+            <EventSeal id={engagement.id} className={styles.seal} />
+            <span>The seal reads <em>“{seal.meaning}”</em></span>
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function MemoirPhoto({ engagement }: { engagement: ArchiveEngagement }) {
+  // The photo is a larger file than the card's thumbnail. Until it has decoded,
+  // the thumbnail stands in beneath it and the sharp photo fades up over it.
+  const [photoReady, setPhotoReady] = useState(false)
+  const [thumbSrc] = useState(() => thumbnailOf(engagement))
+
+  return (
+    <div className={styles.photo}>
       {thumbSrc && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={thumbSrc} alt="" aria-hidden="true" className={styles.memoirModalImageThumb} />
+        <img src={thumbSrc} alt="" aria-hidden="true" className={styles.thumb} />
       )}
       <Image
         ref={(image) => {
@@ -262,7 +315,7 @@ function MemoirPhoto({ engagement, isLeaving = false }: { engagement: ArchiveEng
         loading="eager"
         decoding="sync"
         data-ready={photoReady ? '' : undefined}
-        className={styles.memoirModalPhoto}
+        className={styles.sharp}
         onLoad={() => setPhotoReady(true)}
       />
     </div>

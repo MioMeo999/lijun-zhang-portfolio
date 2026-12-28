@@ -2,7 +2,7 @@
 
 import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ArrowUpRight, MapPin } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { type ArchiveEngagement, engagementArchive } from '@/data/portfolioEngagements'
 import { ArchiveMemoirModal, type ArchiveMemoirModalHandle } from './ArchiveMemoirModal'
 import { type ArchiveFilter, ArchiveStrings } from './ArchiveStrings'
@@ -11,13 +11,13 @@ import {
   engagementRole,
   formatEngagementDate,
   keepSeparators,
-  kindsOf,
   mainKind,
+  photoPosition,
   preloadMemoirImage,
   wideArchiveImages,
 } from './archiveShared'
 import { carryPhotoAcross } from './photoTransition'
-import { SectionSeal } from './SectionSeal'
+import { EventSeal, SectionSeal } from './SectionSeal'
 import styles from './ArchiveSection.module.css'
 import page from './page.module.css'
 
@@ -50,19 +50,8 @@ const mediumIds = new Set(['2', '11', '18'])
 // position so its last two cards (09, 10) still pair up.
 const phoneWideIds = new Set(['6', '8', '12', '18'])
 
-const imagePositions: Record<string, string> = {
-  'dragon-boat-festival-2026': 'center 44%',
-  'summer-celebration-2026': 'center 46%',
-  'sonic-belonging-2026': 'center 70%',
-  'manchester-mid-autumn-2026': '36% center',
-  'york-new-student-welcome-2026': '43% center',
-  '19': 'center 30%',
-  '6': 'center 42%',
-  '8': 'center 42%',
-  '9': 'center 30%',
-  '12': 'center 44%',
-  '13': 'center 28%',
-}
+// Two of the preview's scrolls carry a round picture, as fan paintings are mounted.
+const moonViews = new Set([7, 9])
 
 /** How many of the twelve columns a card takes, and the shape of its photo. */
 function cardShape(item: ArchiveEngagement, index: number) {
@@ -75,13 +64,28 @@ function cardShape(item: ArchiveEngagement, index: number) {
         ? { cols: 4, ratio: '3 / 2' }
         : { cols: 3, ratio: '4 / 3' }
   // The last three cards of the preview fill their row.
-  if (index === 7 || index === 9) return { cols: 4, ratio: '1' }
+  if (moonViews.has(index)) return { cols: 4, ratio: '1' }
   return shape
 }
 
+const UNROLL_MS = 820
+const UNROLL_EASE = 'cubic-bezier(.4, 0, .15, 1)'
+
+/** Lets a scroll down from its rod: the mount is uncovered as its roller descends. */
+function unroll(card: HTMLElement, delay: number) {
+  const timing: KeyframeAnimationOptions = { id: 'unroll', duration: UNROLL_MS, delay, easing: UNROLL_EASE, fill: 'backwards' }
+  card.getAnimations({ subtree: true }).forEach((animation) => { if (animation.id === 'unroll') animation.cancel() })
+  card.animate({ opacity: [0, 1] }, { ...timing, duration: 200, easing: 'linear' })
+  card.querySelector('[data-mount]')?.animate(
+    { clipPath: ['inset(0 -30px 100% -30px)', 'inset(0 -30px -50px -30px)'] },
+    timing,
+  )
+  card.querySelector('[data-roller]')?.animate({ translate: ['0 -100%', '0 0'] }, timing)
+}
+
 /**
- * The tag wall. Each event hangs from its own cord like a small scroll; the
- * instrument above it (ArchiveStrings) sorts them by kind of work.
+ * The wall of hanging scrolls, one for each event. The instrument above it
+ * (ArchiveStrings) sorts them by kind of work.
  */
 export function ArchiveSection() {
   const [filter, setFilter] = useState<ArchiveFilter>('all')
@@ -130,7 +134,7 @@ export function ArchiveSection() {
   }, [balanceRows])
 
   // Before the browser paints a new selection: settle the layout, then let the
-  // cards on screen swing in from their cords, one after another.
+  // scrolls on screen down from their rods, one after another.
   useLayoutEffect(() => {
     balanceRows()
     if (!rehang.current) return
@@ -145,18 +149,7 @@ export function ArchiveSection() {
     cards
       .filter((card) => !card.hidden && card.getBoundingClientRect().top < window.innerHeight)
       .slice(0, 12)
-      .forEach((card, index) => {
-        card.getAnimations().forEach((animation) => { if (animation.id === 'hang') animation.cancel() })
-        card.animate(
-          [
-            { opacity: 0, rotate: '-1.1deg', translate: '0 -10px' },
-            { opacity: 1, rotate: '.45deg', translate: '0 0', offset: .5 },
-            { rotate: '-.15deg', offset: .78 },
-            { rotate: '0deg' },
-          ],
-          { id: 'hang', duration: 720, delay: index * 45, easing: 'cubic-bezier(.3, .6, .35, 1)', fill: 'backwards' },
-        )
-      })
+      .forEach((card, index) => unroll(card, index * 55))
   }, [filter, expanded, balanceRows])
 
   const choose = useCallback((next: ArchiveFilter) => {
@@ -179,30 +172,24 @@ export function ArchiveSection() {
   return (
     <section id="archive" className={`${page.archive} ${styles.archive}`} data-chapter>
       <div className={page.archiveHead}>
-        <SectionSeal sign="忆" reading="yì" meaning="to remember" label="Activity archive" />
+        <SectionSeal sign="纪事" label="Activity archive" />
         <h2 data-reveal="heading">
           <span data-reveal-line>Rooms remembered,</span>
           <em data-reveal-line>in sound and colour.</em>
         </h2>
         <p data-reveal="copy">
           Events I’ve helped organise, workshops I’ve led or joined, and stages I’ve shared
-          with other musicians. Each bridge on the strings below is one of them.
+          with other musicians. Each scroll carries a seal of its own, cut with two
+          characters that suit the day.
         </p>
       </div>
 
-      <figure className={styles.verse} data-reveal="copy">
-        <blockquote lang="zh-Hans">一弦一柱思华年</blockquote>
-        <figcaption>
-          Each string, each bridge, recalls the bright years.
-          <small>Li Shangyin, Tang dynasty</small>
-        </figcaption>
-      </figure>
-
       <ArchiveStrings
         items={items}
+        onWall={PREVIEW_COUNT}
         filter={filter}
         onFilter={choose}
-        onOpen={(item) => modalRef.current?.open(item, null)}
+        onOpen={(item, trigger) => modalRef.current?.open(item, trigger)}
       />
       <p className={styles.srOnly} role="status">
         {kind ? `Showing ${sorted.length} events: ${kind.name}` : ''}
@@ -266,35 +253,40 @@ function ArchiveCard({
   const warmPhoto = item.storyHref ? undefined : () => preloadMemoirImage(item.images[0])
   const contents = (
     <>
-      <span className={styles.photo} data-photo>
-        <Image
-          src={item.images[0]}
-          alt={item.imageAlt ?? item.event}
-          fill
-          sizes="(max-width: 560px) 88vw, (max-width: 1050px) 42vw, 31vw"
-          loading="lazy"
-          style={{ objectPosition: imagePositions[item.id] ?? 'center' }}
-        />
-      </span>
-      <span className={styles.slip}>
-        <span className={styles.meta}>
-          <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
-          <span className={styles.dots} aria-hidden="true">
-            {kindsOf(item).map(({ id }) => <i key={id} data-kind={id} />)}
-          </span>
-          <span className={styles.number} aria-hidden="true">
-            {String(index + 1).padStart(2, '0')}
-            {!item.storyHref && <ArrowUpRight size={14} />}
-          </span>
+      <span className={styles.rod} aria-hidden="true" />
+      <span className={styles.mount} data-mount>
+        <span className={styles.ribbons} aria-hidden="true"><i /><i /></span>
+        <span className={styles.panel}>
+        <span className={styles.photo} data-photo>
+          <Image
+            src={item.images[0]}
+            alt={item.imageAlt ?? item.event}
+            fill
+            sizes="(max-width: 560px) 84vw, (max-width: 1050px) 40vw, 30vw"
+            loading="lazy"
+            style={{ objectPosition: photoPosition(item) }}
+          />
         </span>
-        <span className={styles.role}>{keepSeparators(engagementRole(item))}</span>
-        <strong>{keepSeparators(item.event)}</strong>
-        {item.highlight && <em className={styles.highlight}>{item.highlight}</em>}
-        <span className={styles.venue}><MapPin size={12} aria-hidden="true" />{item.venue}</span>
-        {item.storyHref && (
-          <span className={styles.story}>Read the story <ArrowUpRight size={13} aria-hidden="true" /></span>
-        )}
+        <span className={styles.colophon}>
+          <span className={styles.meta}>
+            <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
+            <span className={styles.number} aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+              {!item.storyHref && <ArrowUpRight size={14} />}
+            </span>
+          </span>
+          <strong>{keepSeparators(item.event)}</strong>
+          <span className={styles.role}>{keepSeparators(engagementRole(item))}</span>
+          {item.highlight && <em className={styles.highlight}>{item.highlight}</em>}
+          <span className={styles.venue}>{item.venue}</span>
+          {item.storyHref && (
+            <span className={styles.story}>Read the story <ArrowUpRight size={13} aria-hidden="true" /></span>
+          )}
+          <EventSeal id={item.id} className={styles.seal} />
+        </span>
+        </span>
       </span>
+      <span className={styles.descent} aria-hidden="true" data-roller><i /></span>
     </>
   )
 
@@ -303,6 +295,7 @@ function ArchiveCard({
       className={styles.card}
       data-memoir={item.id}
       data-kind={mainKind(item)}
+      data-moon={moonViews.has(index) ? '' : undefined}
       data-phone-wide={phoneWideIds.has(item.id) ? '' : undefined}
       data-reveal="visual"
       hidden={hidden}
@@ -312,9 +305,9 @@ function ArchiveCard({
       onFocus={warmPhoto}
     >
       <svg className={styles.cord} viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M2 20 50 1 98 20" />
+        <path d="M0 20 50 1 100 20" />
       </svg>
-      <span className={styles.pin} aria-hidden="true" />
+      <span className={styles.nail} aria-hidden="true" />
       {item.storyHref ? (
         <a
           href={item.storyHref}

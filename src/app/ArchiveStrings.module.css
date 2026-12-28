@@ -1,0 +1,390 @@
+/* The guzheng that leafs through the archive. Its geometry is in guzheng.ts. */
+.instrument {
+  margin-bottom: clamp(48px, 5vw, 84px);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 40px;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(22px, 2.5vw, 44px);
+}
+
+.keys button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #5b534a;
+  cursor: pointer;
+  font: 500 .75rem/1 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: color var(--hover) ease;
+}
+
+/* The same round inlay the bridges carry. */
+.keys i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--pigment);
+  border-radius: 50%;
+  background: var(--pigment);
+  transition: box-shadow var(--hover) ease;
+}
+
+.keys small {
+  font: 300 1.3rem/1 var(--font-display), Georgia, serif;
+  letter-spacing: 0;
+}
+
+.keys button:is(:hover, [aria-pressed='true']) {
+  color: var(--pigment-ink, var(--ink));
+}
+
+.keys button[aria-pressed='true'] i {
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--pigment);
+}
+
+.hint {
+  margin: 0;
+  color: #665d52;
+  font: italic 300 1.15rem/1.3 var(--font-display), Georgia, serif;
+}
+
+.hint .forTouch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint .forMouse {
+    display: none;
+  }
+
+  .hint .forTouch {
+    display: inline;
+  }
+}
+
+/* The instrument's two ends come in from the edges of the page. */
+.stage {
+  position: relative;
+  margin: clamp(2px, .6vw, 10px) calc(var(--gutter) * -1) 0;
+}
+
+.board {
+  position: relative;
+  aspect-ratio: 1440 / 336;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bridge {
+  transition: translate .5s var(--ease-out), opacity .45s ease;
+}
+
+.bridge[data-muted] {
+  opacity: .2;
+}
+
+.bridge circle {
+  fill: var(--pigment);
+  transition: fill .4s ease;
+}
+
+.bridge .gleam {
+  fill: #fff;
+  fill-opacity: .42;
+}
+
+/* On a layer of their own, so a ringing string never repaints the wood. */
+.strings {
+  will-change: transform;
+}
+
+.strings path {
+  fill: none;
+  stroke: #96876f;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke .35s ease, stroke-opacity .35s ease, stroke-width .2s ease;
+}
+
+.strings path[data-octave] {
+  stroke: #4c927f;
+}
+
+.strings path[data-muted] {
+  stroke-opacity: .28;
+}
+
+.strings path[data-held] {
+  stroke: var(--pigment);
+  stroke-width: 2.2px !important;
+}
+
+.windings path {
+  fill: none;
+  stroke: #b23a2c;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+/*
+ * The leaf the strings turn. The photograph is the largest thing here and does
+ * not move from its place, so the eye can stay on it while the hand plays.
+ */
+.leaf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(28px, 4vw, 72px);
+  margin-top: clamp(6px, .8vw, 14px);
+}
+
+.picture {
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 0;
+  outline: 1px solid rgba(90, 66, 40, .24);
+  outline-offset: 5px;
+  background: var(--silk);
+  padding: 0;
+  cursor: pointer;
+}
+
+.picture img {
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  padding-block: 4px;
+}
+
+.story {
+  position: relative;
+  padding-right: 74px;
+}
+
+.story p,
+.story h3 {
+  margin: 0;
+}
+
+.date {
+  color: #665d52;
+  font: 400 .875rem/1.4 var(--font-body), Arial, sans-serif;
+}
+
+.story h3 {
+  margin-top: 14px;
+  color: var(--ink);
+  font: 300 clamp(2rem, 3.1vw, 3.3rem)/1.02 var(--font-display), Georgia, serif;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.story .subtitle {
+  margin-top: 14px;
+  color: #4e473f;
+  font: italic 300 clamp(1.2rem, 1.5vw, 1.5rem)/1.25 var(--font-display), Georgia, serif;
+  text-wrap: balance;
+}
+
+.story .role {
+  margin-top: 20px;
+  color: var(--pigment-ink);
+  font: 500 .75rem/1.5 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.story .highlight {
+  margin-top: 6px;
+  color: var(--ink);
+  font: 500 .9375rem/1.5 var(--font-body), Arial, sans-serif;
+}
+
+/* Enough of the story to want the rest of it. */
+.story .description {
+  max-width: 60ch;
+  margin-top: 14px;
+  color: #554e46;
+  font: 400 .9375rem/1.65 var(--font-body), Arial, sans-serif;
+}
+
+.story .seal {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 20px;
+}
+
+.turn {
+  display: flex;
+  gap: 10px;
+}
+
+.turn button {
+  display: grid;
+  min-width: 48px;
+  min-height: 48px;
+  place-items: center;
+  border: 1px solid rgba(31, 28, 24, .28);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--hover) ease, border-color var(--hover) ease, color var(--hover) ease;
+}
+
+.turn .open {
+  margin-right: auto;
+  border-color: var(--ink);
+  background: var(--ink);
+  padding: 0 26px;
+  color: var(--paper);
+  font: 500 .75rem/1 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.turn button[aria-disabled='true'] {
+  border-color: rgba(31, 28, 24, .12);
+  color: rgba(31, 28, 24, .3);
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .turn button:not([aria-disabled='true']):hover {
+    border-color: var(--pigment-ink);
+    background: var(--pigment-ink);
+    color: var(--paper);
+  }
+}
+
+:is(.keys, .turn) button:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bridge[data-held] {
+    translate: 0 -4px;
+  }
+
+  .picture img[data-turning] {
+    animation: turn .42s ease both;
+  }
+
+  .story > * {
+    animation: settle .46s var(--ease-out) both;
+  }
+
+  .story > :nth-child(n + 3) {
+    animation-delay: 40ms;
+  }
+
+  .story > .seal {
+    animation: press .4s var(--ease-out) .16s both;
+  }
+}
+
+@keyframes turn {
+  from { opacity: 0; }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+
+/* A seal is pressed on last, once the picture is finished. */
+@keyframes press {
+  from {
+    opacity: 0;
+    scale: 1.14;
+  }
+}
+
+@media (max-width: 1050px) {
+  .board {
+    aspect-ratio: 900 / 290;
+  }
+
+  .story .description {
+    display: none;
+  }
+
+  .picture {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 800px) {
+  .top,
+  .leaf {
+    margin-inline: var(--gutter);
+  }
+
+  .keys {
+    gap: 0 22px;
+  }
+
+  .keys button {
+    letter-spacing: .06em;
+  }
+
+  .stage {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .leaf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .picture {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* Held open, so the scrolls below stay put while a finger runs along the bridges. */
+  .story {
+    min-height: 232px;
+    padding-right: 58px;
+  }
+}
+
+@media (max-width: 600px) {
+  .board {
+    aspect-ratio: 390 / 214;
+  }
+}

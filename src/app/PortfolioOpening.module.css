@@ -154,12 +154,6 @@ a.link:focus-visible {
   border-block: 1px solid #c8c0b2;
 }
 
-.headingGloss {
-  align-self: end;
-  margin-bottom: .55em;
-  color: var(--ink-soft);
-}
-
 .heading .link {
   margin-left: auto;
 }
@@ -248,23 +242,12 @@ a.link:focus-visible {
   max-width: 58ch;
 }
 
-/* The award, set apart like the colophon of a scroll. */
+/* The award, ruled off above and below like the title panel of a scroll. */
 .grant {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 2px 0 20px;
-  border-left: 3px solid var(--gamboge);
-  background: linear-gradient(90deg, rgba(196, 138, 36, .17), rgba(196, 138, 36, 0) 92%);
-  padding: 14px 40px 15px 18px;
-}
-
-.grantSeal {
-  width: 46px;
-  height: 46px;
-  background: var(--gamboge-ink);
-  box-shadow: inset 0 0 0 2px var(--gamboge-ink), inset 0 0 0 3px rgba(248, 241, 230, .45);
-  font-size: 1.8rem;
+  width: min(100%, 544px);
+  margin: 14px 0 20px;
+  border-block: 1px solid rgba(128, 84, 9, .42);
+  padding: 13px 0 14px;
 }
 
 .feature .grant p {
@@ -1054,16 +1037,6 @@ a.link:focus-visible {
   .achievements a {
     gap: 6px;
     padding: 17px 34px 19px 0;
-  }
-
-  .headingGloss {
-    display: none;
-  }
-
-  .grant {
-    align-items: flex-start;
-    gap: 14px;
-    padding-right: 12px;
   }
 
   .facts {

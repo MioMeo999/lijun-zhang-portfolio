@@ -1,0 +1,563 @@
+/* The outlets, as an index to the pages below. */
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tabs button {
+  display: grid;
+  min-width: 0;
+  align-content: end;
+  gap: 14px;
+  justify-items: center;
+  border: 0;
+  background: none;
+  padding: 10px 12px 22px;
+  color: #665d52;
+  cursor: pointer;
+  font: 500 .75rem/1.3 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: color var(--hover) ease;
+}
+
+.tabs strong {
+  font-weight: 500;
+}
+
+.tabs button:is(:hover, [aria-selected='true']) {
+  color: var(--ink);
+}
+
+.logo {
+  position: relative;
+  display: block;
+  width: min(100%, var(--logo));
+  height: 46px;
+}
+
+.logo img {
+  filter: grayscale(1) brightness(0);
+  object-fit: contain;
+  opacity: .58;
+  transition: filter var(--hover-slow) ease, opacity var(--hover-slow) ease;
+}
+
+.tabs button:is(:hover, [aria-selected='true']) .logo img {
+  filter: none;
+  opacity: 1;
+}
+
+.tabs button:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: -4px;
+}
+
+/* A ribbon marks the page: it hangs from the chosen name onto the leaf (useGlidingMark). */
+.tabs::after {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 13px;
+  height: 34px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .14), transparent 30% 70%, rgba(0, 0, 0, .12)), var(--cinnabar);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  translate: calc(var(--ink-x, 0px) + var(--ink-w, 0px) / 2 - 6px) calc(var(--ink-y, 0px) - 8px);
+}
+
+.tabs[data-lit]::after {
+  opacity: 1;
+}
+
+/*
+ * The leaf. Its frame is the "civil and military" border of a printed page, a
+ * heavy rule outside a fine one, and never moves; only what is printed inside it
+ * is turned.
+ */
+.leaf {
+  --fold: 54px;
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border: 3px solid #3b322a;
+  background: linear-gradient(90deg, transparent 46%, rgba(90, 66, 40, .1) 49.9%, rgba(90, 66, 40, .03) 50%, transparent 55%), #fbf7ee;
+  box-shadow: 0 26px 54px -18px rgba(48, 38, 30, .3);
+}
+
+.leaf::after {
+  position: absolute;
+  z-index: 3;
+  inset: 4px;
+  border: 1px solid #3b322a;
+  content: '';
+  pointer-events: none;
+}
+
+.page {
+  display: grid;
+  min-width: 0;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr) var(--fold) minmax(0, 1fr);
+  align-items: center;
+  background: inherit;
+  visibility: hidden;
+}
+
+.page[data-previous] {
+  z-index: 0;
+}
+
+.page[data-active] {
+  z-index: 1;
+  visibility: visible;
+}
+
+.picture {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: clamp(28px, 3.4vw, 54px) clamp(20px, 2.8vw, 46px) clamp(26px, 3vw, 46px) clamp(28px, 3.6vw, 58px);
+}
+
+.picture :is(a, button) {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0 0 1px rgba(90, 66, 40, .24), 0 12px 24px -10px rgba(48, 38, 30, .34);
+  transition: box-shadow var(--hover-slow) ease;
+}
+
+.picture[data-portrait] :is(a, figcaption) {
+  width: min(100%, 330px);
+  justify-self: center;
+}
+
+.picture figcaption {
+  color: #665d52;
+  font: 400 .8125rem/1.45 var(--font-body), Arial, sans-serif;
+}
+
+.play {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  background: #fbf7ee;
+  padding: 0 18px;
+  color: var(--ink);
+  font: 500 .8125rem/1 var(--font-body), Arial, sans-serif;
+  transition: background var(--hover) ease, color var(--hover) ease;
+}
+
+.picture button:is(:hover, :focus-visible) .play {
+  background: var(--cinnabar);
+  color: #fbf7ee;
+}
+
+.picture button:focus-visible,
+.story a:focus-visible,
+.further a:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 5px;
+}
+
+.story {
+  grid-column: 3;
+  padding: clamp(28px, 3.4vw, 54px) clamp(28px, 3.6vw, 62px) clamp(28px, 3.4vw, 54px) clamp(18px, 2.4vw, 42px);
+}
+
+.story :is(p, h3, blockquote) {
+  margin: 0;
+}
+
+.story h3 {
+  color: var(--ink);
+  font: 300 clamp(2.1rem, 3.5vw, 3.6rem)/1 var(--font-display), Georgia, serif;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+
+.story h3 + p {
+  max-width: 52ch;
+  margin-top: 20px;
+  color: #433d36;
+  font: 400 clamp(.9375rem, 1.05vw, 1.03rem)/1.7 var(--font-body), Arial, sans-serif;
+  text-wrap: pretty;
+}
+
+.story blockquote {
+  max-width: 34ch;
+  margin-top: 22px;
+  color: var(--ink);
+  font: italic 300 clamp(1.3rem, 1.75vw, 1.7rem)/1.3 var(--font-display), Georgia, serif;
+  text-wrap: pretty;
+}
+
+.story cite {
+  display: block;
+  margin-top: 8px;
+  color: #665d52;
+  font: 400 .8125rem/1.45 var(--font-body), Arial, sans-serif;
+}
+
+.story a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  color: var(--cinnabar);
+  font: 500 .9375rem/1.3 var(--font-body), Arial, sans-serif;
+  text-decoration: underline;
+  text-decoration-color: rgba(168, 44, 34, .36);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--hover) ease;
+}
+
+.story a:hover {
+  text-decoration-color: currentColor;
+}
+
+.story .note {
+  margin-top: 24px;
+  color: #665d52;
+  font: 400 .8125rem/1.5 var(--font-body), Arial, sans-serif;
+}
+
+/* The fold down the middle of the sheet, where a printed book keeps its running title. */
+.fold {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  display: flex;
+  width: var(--fold);
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  border-inline: 1px solid rgba(59, 50, 42, .55);
+  background: #fbf7ee;
+  color: #57493c;
+  font: 500 .6875rem/1 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .18em;
+  pointer-events: none;
+  text-transform: uppercase;
+  translate: -50% 0;
+}
+
+.fold span {
+  text-orientation: sideways;
+  writing-mode: vertical-rl;
+}
+
+.fold span + span {
+  color: var(--cinnabar);
+  letter-spacing: .08em;
+}
+
+/* The fishtails, and the line that ran out from each to the edge of the block. */
+.fold i {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  left: 0;
+  height: 25px;
+  background: #3b322a;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 44%, 0 100%);
+}
+
+.fold i:last-child {
+  top: auto;
+  bottom: 46px;
+  scale: 1 -1;
+}
+
+.fold::before,
+.fold::after {
+  position: absolute;
+  left: 50%;
+  width: 3px;
+  height: 46px;
+  background: #3b322a;
+  content: '';
+  translate: -50% 0;
+}
+
+.fold::before { top: 0; }
+.fold::after { bottom: 0; }
+
+/* The page being turned casts a shadow on the one beneath. */
+.edge {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs[data-lit]::after {
+    transition: translate .62s cubic-bezier(.4, 0, .15, 1), opacity var(--hover) ease;
+  }
+
+  .leaf[data-turning] .page {
+    --turn: .7s cubic-bezier(.45, .02, .16, 1);
+  }
+
+  .leaf[data-turning] .page[data-previous] {
+    animation: remain .7s step-end;
+  }
+
+  .leaf[data-turning='on'] .page[data-active] {
+    animation: turnOn var(--turn) backwards;
+  }
+
+  .leaf[data-turning='back'] .page[data-active] {
+    animation: turnBack var(--turn) backwards;
+  }
+
+  .edge {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+    translate: -100% 0;
+    visibility: hidden;
+  }
+
+  .edge::before {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    bottom: 0;
+    width: 70px;
+    background: linear-gradient(270deg, rgba(59, 42, 28, .3), transparent);
+    content: '';
+  }
+
+  [data-turning='on'] .edge {
+    animation: edgeOn .7s cubic-bezier(.45, .02, .16, 1);
+  }
+
+  [data-turning='back'] .edge {
+    animation: edgeBack .7s cubic-bezier(.45, .02, .16, 1);
+  }
+
+  [data-turning='back'] .edge::before {
+    right: auto;
+    left: 100%;
+    background: linear-gradient(90deg, rgba(59, 42, 28, .3), transparent);
+  }
+}
+
+@keyframes remain {
+  from, to { visibility: visible; }
+}
+
+@keyframes turnOn {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes turnBack {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes edgeOn {
+  from { translate: 100% 0; visibility: visible; }
+  to { translate: 0 0; visibility: visible; }
+}
+
+@keyframes edgeBack {
+  from { translate: -100% 0; visibility: visible; }
+  to { translate: 0 0; visibility: visible; }
+}
+
+/* Reports that have no page of their own. */
+.further {
+  margin-top: clamp(40px, 4.4vw, 68px);
+}
+
+.further h3 {
+  margin: 0;
+  color: #57493c;
+  font: italic 300 clamp(1.3rem, 1.6vw, 1.6rem)/1.2 var(--font-display), Georgia, serif;
+}
+
+.further ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 clamp(18px, 2vw, 32px);
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.further a {
+  display: block;
+  height: 100%;
+  border-top: 1px solid rgba(59, 50, 42, .4);
+  padding: 14px 0 6px;
+}
+
+.further strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 1.25rem/1.2 var(--font-display), Georgia, serif;
+  transition: color var(--hover) ease;
+}
+
+.further a span {
+  display: block;
+  margin-top: 7px;
+  color: #665d52;
+  font: 400 .8125rem/1.5 var(--font-body), Arial, sans-serif;
+}
+
+.further a:hover strong {
+  color: var(--cinnabar);
+}
+
+@media (max-width: 1050px) {
+  .leaf {
+    --fold: 40px;
+  }
+
+  .further ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+  }
+}
+
+/* On a phone the sheet is stood on end: picture above the fold, words below it. */
+@media (max-width: 800px) {
+  .tabs button {
+    gap: 8px;
+    padding: 8px 5px 20px;
+    font-size: .6875rem;
+    letter-spacing: .02em;
+    text-transform: none;
+  }
+
+  .logo {
+    height: 28px;
+  }
+
+  .leaf {
+    --upper: 88cqi;
+    container-type: inline-size;
+    background: #fbf7ee;
+  }
+
+  .page {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--upper) 34px auto;
+  }
+
+  .picture {
+    height: 100%;
+    align-content: center;
+    padding: 20px 20px 14px;
+  }
+
+  /* Sized so that a tall page and its caption both stand clear of the fold. */
+  .picture[data-portrait] a {
+    width: 45cqi;
+  }
+
+  .picture[data-portrait] figcaption {
+    width: auto;
+    text-align: center;
+  }
+
+  .story {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 26px 22px 34px;
+  }
+
+  .fold {
+    top: var(--upper);
+    right: 4px;
+    bottom: auto;
+    left: 4px;
+    width: auto;
+    height: 34px;
+    flex-direction: row;
+    border-block: 1px solid rgba(59, 50, 42, .55);
+    border-inline: 0;
+    translate: none;
+  }
+
+  .fold span {
+    writing-mode: horizontal-tb;
+  }
+
+  .fold i,
+  .fold i:last-child {
+    top: 0;
+    bottom: 0;
+    width: 18px;
+    height: auto;
+    scale: none;
+  }
+
+  .fold i {
+    right: auto;
+    left: 22px;
+    clip-path: polygon(0 0, 100% 0, 44% 50%, 100% 100%, 0 100%);
+  }
+
+  .fold i:last-child {
+    right: 22px;
+    left: auto;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 56% 50%);
+  }
+
+  .fold::before,
+  .fold::after {
+    top: 50%;
+    bottom: auto;
+    left: 0;
+    width: 22px;
+    height: 3px;
+    translate: 0 -50%;
+  }
+
+  .fold::after {
+    right: 0;
+    left: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .further ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .further a {
+    padding: 14px 0 16px;
+  }
+}

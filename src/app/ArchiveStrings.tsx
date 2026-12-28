@@ -1,174 +1,359 @@
 'use client'
 
-import { type CSSProperties, type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type PointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import Image from 'next/image'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { ArchiveEngagement } from '@/data/portfolioEngagements'
-import { archiveKinds, type ArchiveKind, keepSeparators } from './archiveShared'
+import {
+  archiveKinds,
+  type ArchiveKind,
+  engagementRole,
+  formatLongDate,
+  keepSeparators,
+  mainKind,
+  openingSentence,
+  photoPosition,
+  preloadPhoto,
+} from './archiveShared'
+import bridge from './assets/bridge.webp'
+import head from './assets/head.webp'
+import tail from './assets/tail.webp'
+import { isOctave, STAGES, type StageSize, STRING_COUNT } from './guzheng'
+import { EventSeal } from './SectionSeal'
 import { stringAt } from './stringMotion'
-import styles from './ArchiveSection.module.css'
+import styles from './ArchiveStrings.module.css'
 
 export type ArchiveFilter = ArchiveKind | 'all'
 
-// The height of a string's own drawing, in its viewBox and on screen.
-const ROW = 44
+const GLISSANDO_STEP_MS = 42
+// A pointer on its way across the strings doesn't stop at each one, so the
+// photograph waits until it has.
+const DWELL_MS = 90
 
-const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const LEAF_SIZES = '(max-width: 800px) 92vw, 42vw'
+
+const NARROW = '(max-width: 600px)'
+const MEDIUM = '(max-width: 1050px)'
+
+function useStage() {
+  const size = useSyncExternalStore<StageSize>(
+    (update) => {
+      const queries = [NARROW, MEDIUM].map((query) => window.matchMedia(query))
+      queries.forEach((query) => query.addEventListener('change', update))
+      return () => queries.forEach((query) => query.removeEventListener('change', update))
+    },
+    () => (window.matchMedia(NARROW).matches ? 'narrow' : window.matchMedia(MEDIUM).matches ? 'medium' : 'wide'),
+    () => 'wide',
+  )
+  return STAGES[size]
+}
+
+type Ringing = { at: number; swing: number; bend: number }
+
+/** Which event the leaf opens on: a notable one that the scrolls below don't already lead with. */
+function openingString(strung: ArchiveEngagement[], filter: ArchiveFilter, onWall: number) {
+  const kind = archiveKinds.find(({ id }) => id === filter)
+  const held = strung.map((item, index) => ({ item, index })).filter(({ item }) => !kind || kind.holds(item))
+  const behind = held.slice(kind ? 3 : onWall)
+  return (behind.find(({ item }) => item.highlight) ?? behind[0] ?? held[0]).index
+}
 
 /**
- * The archive as a guzheng: a string for each kind of work, and a bridge on it
- * for every event of that kind, oldest to newest. Choosing a string sorts the
- * cards below; crossing one with the pointer sets it ringing.
+ * The archive on the strings of a guzheng. Twenty-one strings hold the twenty-one
+ * latest events, newest first as on the wall below, each on a bridge inlaid in the colour of that
+ * kind of work. The event on the string being played is laid out beneath it as an
+ * album leaf; choosing a kind of work sounds the strings that belong to it and
+ * sorts the scrolls below.
  *
- * The board itself is a second way in for the mouse. Everything on it can also be
- * reached through the buttons and the cards, so it is hidden from screen readers.
+ * The strings are for the pointer and are hidden from screen readers. The leaf
+ * and its two arrows do the same job for everyone.
  */
 export function ArchiveStrings({
   items,
+  onWall,
   filter,
   onFilter,
   onOpen,
 }: {
-  /** Newest first, as the cards are. */
+  /** Newest first, as the scrolls are. */
   items: ArchiveEngagement[]
+  /** How many of them the wall shows before it is expanded. */
+  onWall: number
   filter: ArchiveFilter
   onFilter: (filter: ArchiveFilter) => void
-  onOpen: (item: ArchiveEngagement) => void
+  onOpen: (item: ArchiveEngagement, trigger: HTMLElement | null) => void
 }) {
+  const stage = useStage()
   const boardRef = useRef<HTMLDivElement>(null)
+  const openRef = useRef<HTMLButtonElement>(null)
   const pathsRef = useRef<(SVGPathElement | null)[]>([])
-  const ringing = useRef(new Map<number, { at: number; swing: number; bend: number }>())
+  const ringing = useRef(new Map<number, Ringing>())
   const frame = useRef(0)
-  const lastY = useRef<number | null>(null)
-  const [pointed, setPointed] = useState<number | null>(null)
+  const dwell = useRef<number | undefined>(undefined)
+  const last = useRef<{ x: number; y: number } | null>(null)
+  const pointerType = useRef('mouse')
 
-  const timeline = [...items].reverse()
-  const slot = (index: number) => ((index + .5) / timeline.length) * 100
-  const years = timeline.flatMap((item, index) => {
-    const year = item.date.slice(0, 4)
-    return index === 0 || timeline[index - 1].date.slice(0, 4) !== year ? [{ year, index }] : []
-  })
-  const event = pointed === null ? null : timeline[pointed]
+  const strung = items.slice(0, STRING_COUNT)
+  const kind = archiveKinds.find(({ id }) => id === filter)
+  // The string being played, and the event on the leaf, which follows a moment later.
+  const [held, setHeld] = useState(() => openingString(strung, filter, onWall))
+  const [leaf, setLeaf] = useState<{ index: number; previous?: number }>({ index: held })
 
-  const pluck = useCallback((row: number, swing: number, bend: number) => {
+  const hold = (index: number, wait = 0) => {
+    setHeld(index)
+    window.clearTimeout(dwell.current)
+    dwell.current = window.setTimeout(
+      () => setLeaf((now) => (now.index === index ? now : { index, previous: now.index })),
+      wait,
+    )
+  }
+  useEffect(() => () => window.clearTimeout(dwell.current), [])
+
+  const pluck = useCallback((index: number, swing: number, bend = .42, wait = 0) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    ringing.current.set(row, { at: window.performance.now(), swing, bend })
+    ringing.current.set(index, { at: window.performance.now() + wait, swing, bend })
     if (frame.current) return
 
     const draw = (now: number) => {
-      ringing.current.forEach(({ at, swing: from, bend: x }, index) => {
-        const path = pathsRef.current[index]
-        const { reach, offset } = stringAt(now - at, from)
-        const still = reach < .3
-        if (still) ringing.current.delete(index)
-        path?.setAttribute('d', `M0 ${ROW / 2}Q${x * 1000} ${ROW / 2 + (still ? 0 : offset * 2)} 1000 ${ROW / 2}`)
+      ringing.current.forEach(({ at, swing: from, bend: where }, string) => {
+        if (now < at) return
+        // Low strings swing wider, slower and for longer.
+        const depth = 1 - string / (STRING_COUNT - 1)
+        const { reach, offset } = stringAt(now - at, from * (.7 + depth * .6), 340 + depth * 300, 58 + depth * 44)
+        const still = reach < .25
+        if (still) ringing.current.delete(string)
+        pathsRef.current[string]?.setAttribute('d', still ? stage.path(string) : stage.path(string, offset, where))
       })
       frame.current = ringing.current.size ? window.requestAnimationFrame(draw) : 0
     }
     frame.current = window.requestAnimationFrame(draw)
-  }, [])
+  }, [stage])
 
-  useEffect(() => () => window.cancelAnimationFrame(frame.current), [])
+  useEffect(() => {
+    const sounding = ringing.current
+    return () => {
+      window.cancelAnimationFrame(frame.current)
+      frame.current = 0
+      sounding.clear()
+    }
+  }, [stage])
+
+  // One run across the strings, low to high, as they come into view.
+  useEffect(() => {
+    const board = boardRef.current
+    if (!board) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      stage.strings.forEach((_, index) => pluck(index, 4.5, .42, 380 + index * GLISSANDO_STEP_MS))
+    }, { threshold: .6 })
+    observer.observe(board)
+    return () => observer.disconnect()
+  }, [pluck, stage])
 
   const choose = (next: ArchiveFilter) => {
-    archiveKinds.forEach(({ id }, row) => {
-      if (next === 'all' || next === id) pluck(row, next === 'all' ? 3.5 : 6, .3)
+    const chosen = archiveKinds.find(({ id }) => id === next)
+    let place = 0
+    strung.forEach((item, index) => {
+      if (!chosen || chosen.holds(item)) pluck(index, 5, .42, place++ * GLISSANDO_STEP_MS)
     })
+    hold(openingString(strung, next, onWall))
     onFilter(next)
+  }
+
+  /** The nearest string on either side that belongs to the chosen kind of work. */
+  const neighbour = (step: 1 | -1) => {
+    for (let index = held + step; index >= 0 && index < strung.length; index += step) {
+      if (!kind || kind.holds(strung[index])) return index
+    }
+  }
+  const go = (index: number | undefined) => {
+    if (index === undefined) return
+    pluck(index, 6)
+    hold(index)
   }
 
   const locate = (pointer: PointerEvent) => {
     const board = boardRef.current!.getBoundingClientRect()
-    const x = Math.min(.999, Math.max(0, (pointer.clientX - board.left) / board.width))
-    return { x, y: pointer.clientY - board.top }
+    const scale = stage.width / board.width
+    return { x: (pointer.clientX - board.left) * scale, y: (pointer.clientY - board.top) * scale }
+  }
+
+  const nearest = (distance: (index: number) => number) => (
+    strung.reduce((best, _, index) => (distance(index) < distance(best) ? index : best), 0)
+  )
+
+  const bendAt = (index: number, x: number) => {
+    const { top, end } = stage.strings[index]
+    return Math.min(.8, Math.max(.2, (x - top[0]) / (end[0] - top[0])))
   }
 
   const move = (pointer: PointerEvent) => {
-    if (pointer.pointerType !== 'mouse') return
-    const { x, y } = locate(pointer)
-    const from = lastY.current
-    lastY.current = y
-    setPointed(Math.floor(x * timeline.length))
-    if (from === null) return
-    archiveKinds.forEach((_, row) => {
-      const string = row * ROW + ROW / 2
-      if ((from < string) !== (y < string)) pluck(row, 5, Math.min(.8, Math.max(.2, x)))
+    const from = last.current
+    const to = locate(pointer)
+    last.current = to
+
+    if (pointer.pointerType !== 'mouse') {
+      // A finger is wider than the gaps between strings, so it reads the bridges.
+      if (from) touch(to.x)
+      return
+    }
+
+    const close = nearest((index) => Math.abs(stage.heightAt(index, to.x) - to.y))
+    if (Math.abs(stage.heightAt(close, to.x) - to.y) < 14 && close !== held) hold(close, DWELL_MS)
+    if (!from) return
+    strung.forEach((_, index) => {
+      if ((from.y < stage.heightAt(index, from.x)) === (to.y < stage.heightAt(index, to.x))) return
+      pluck(index, Math.min(6.5, 3.5 + Math.abs(to.y - from.y) * .06), bendAt(index, to.x))
     })
   }
 
+  const touch = (x: number) => {
+    const close = nearest((index) => Math.abs(stage.strings[index].top[0] - x))
+    if (close === held) return
+    pluck(close, 6)
+    hold(close, DWELL_MS)
+  }
+
+  const event = strung[leaf.index]
+  const [newer, earlier] = [neighbour(-1), neighbour(1)]
+
   return (
-    <div className={styles.instrument} data-reveal="visual">
-      <div className={styles.keys} role="group" aria-label="Sort the archive by kind of work">
-        <button type="button" aria-pressed={filter === 'all'} onClick={() => choose('all')}>
-          <span>All events</span>
-          <small>{items.length}</small>
-        </button>
-        {archiveKinds.map((kind) => (
-          <button
-            type="button"
-            key={kind.id}
-            data-kind={kind.id}
-            aria-pressed={filter === kind.id}
-            onClick={() => choose(filter === kind.id ? 'all' : kind.id)}
-          >
-            <i aria-hidden="true" />
-            <span>{kind.name}</span>
-            <small>{items.filter(kind.holds).length}</small>
+    <div className={styles.instrument}>
+      <div className={styles.top}>
+        <div className={styles.keys} role="group" aria-label="Sort the archive by kind of work" data-reveal="copy">
+          <button type="button" aria-pressed={filter === 'all'} onClick={() => choose('all')}>
+            All events <small>{items.length}</small>
           </button>
-        ))}
+          {archiveKinds.map(({ id, name, holds }) => (
+            <button
+              type="button"
+              key={id}
+              data-kind={id}
+              aria-pressed={filter === id}
+              onClick={() => choose(filter === id ? 'all' : id)}
+            >
+              <i aria-hidden="true" />
+              {name} <small>{items.filter(holds).length}</small>
+            </button>
+          ))}
+        </div>
+        <p className={styles.hint} aria-hidden="true" data-reveal="copy">
+          <span className={styles.forMouse}>Play the strings to leaf through my events</span>
+          <span className={styles.forTouch}>Slide along the bridges to leaf through my events</span>
+        </p>
       </div>
 
-      <div className={styles.soundboard} aria-hidden="true">
-        <div className={styles.years}>
-          {years.map(({ year, index }) => (
-            <span key={year} style={{ left: `${slot(index)}%` }}>{year}</span>
-          ))}
-          {event && (
-            <span
-              className={styles.eventSlip}
-              style={{ left: `${slot(pointed!)}%`, translate: `-${slot(pointed!)}% 0` }}
-            >
-              {keepSeparators(event.event)} <small>{longDate.format(new Date(event.date))}</small>
-            </span>
-          )}
-        </div>
+      <div className={styles.stage} aria-hidden="true" data-reveal="visual">
         <div
           ref={boardRef}
-          className={styles.strings}
-          onPointerMove={move}
-          onPointerLeave={() => {
-            lastY.current = null
-            setPointed(null)
+          className={styles.board}
+          onPointerEnter={() => strung.forEach((item) => preloadPhoto(item.images[0], LEAF_SIZES))}
+          onPointerDown={(pointer) => {
+            pointerType.current = pointer.pointerType
+            last.current = locate(pointer)
+            if (pointer.pointerType !== 'mouse') touch(last.current.x)
           }}
-          onClick={(click) => {
-            // A finger covers several bridges; on touch screens the cards do this.
-            if (event && click.detail) onOpen(event)
+          onPointerMove={move}
+          onPointerLeave={() => { last.current = null }}
+          onClick={() => {
+            // On a touch screen a tap plays the string and turns to its leaf, which opens it.
+            if (pointerType.current === 'mouse') onOpen(strung[held], openRef.current)
           }}
         >
-          {event && <span className={styles.plumb} style={{ left: `${slot(pointed!)}%` }} />}
-          {archiveKinds.map((kind, row) => (
-            <div
-              className={styles.string}
-              data-kind={kind.id}
-              data-muted={filter !== 'all' && filter !== kind.id ? '' : undefined}
-              key={kind.id}
-            >
-              <span className={styles.bridges} style={{ '--n': row } as CSSProperties}>
-                {timeline.map((item, index) => kind.holds(item) && (
-                  <i
-                    key={item.id}
-                    data-pointed={index === pointed ? '' : undefined}
-                    style={{ left: `${slot(index)}%` }}
-                  />
-                ))}
-              </span>
-              <svg viewBox={`0 0 1000 ${ROW}`} preserveAspectRatio="none">
-                <path
-                  ref={(path) => { pathsRef.current[row] = path }}
-                  d={`M0 ${ROW / 2}Q500 ${ROW / 2} 1000 ${ROW / 2}`}
-                  style={{ strokeWidth: 1 + row * .3 }}
-                />
-              </svg>
-            </div>
+          <svg className={styles.bridges} viewBox={`0 0 ${stage.width} ${stage.height}`}>
+            <image href={tail.src} {...stage.tail} />
+            {stage.head && <image href={head.src} {...stage.head} />}
+            {strung.map((item, index) => {
+              const [x, y] = stage.strings[index].foot
+              return (
+                <g key={item.id} transform={`translate(${x} ${y})`}>
+                  <g
+                    className={styles.bridge}
+                    data-kind={kind ? kind.id : mainKind(item)}
+                    data-held={index === held ? '' : undefined}
+                    data-muted={kind && !kind.holds(item) ? '' : undefined}
+                  >
+                    <image href={bridge.src} {...stage.sprite} />
+                    <g transform={stage.inlay}>
+                      <circle r="1" />
+                      <circle className={styles.gleam} cx=".3" cy=".4" r=".3" />
+                    </g>
+                  </g>
+                </g>
+              )
+            })}
+          </svg>
+          <svg className={styles.strings} viewBox={`0 0 ${stage.width} ${stage.height}`}>
+            {strung.map((item, index) => (
+              <path
+                key={item.id}
+                ref={(path) => { pathsRef.current[index] = path }}
+                d={stage.path(index)}
+                data-kind={kind ? kind.id : mainKind(item)}
+                data-octave={isOctave(index) ? '' : undefined}
+                data-muted={kind && !kind.holds(item) ? '' : undefined}
+                data-held={index === held ? '' : undefined}
+                style={{ strokeWidth: 1.5 - index * .03 }}
+              />
+            ))}
+          </svg>
+          <svg className={styles.windings} viewBox={`0 0 ${stage.width} ${stage.height}`}>
+            <path d={stage.windings} />
+          </svg>
+        </div>
+      </div>
+
+      <div className={styles.leaf} data-kind={mainKind(event)} data-reveal="visual">
+        <button
+          type="button"
+          className={styles.picture}
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => onOpen(event, openRef.current)}
+        >
+          {/* The photograph being left stays underneath, so the next one fades over it. */}
+          {[leaf.previous, leaf.index].map((index) => index !== undefined && (
+            <Image
+              key={strung[index].id}
+              src={strung[index].images[0]}
+              alt=""
+              fill
+              sizes={LEAF_SIZES}
+              data-turning={leaf.previous !== undefined && index === leaf.index ? '' : undefined}
+              style={{ objectPosition: photoPosition(strung[index]) }}
+            />
           ))}
+        </button>
+        <div className={styles.text}>
+          <div key={event.id} className={styles.story}>
+            <p className={styles.date}><time dateTime={event.date}>{formatLongDate(event.date)}</time></p>
+            <h3>{keepSeparators(event.event)}</h3>
+            {event.modalCopy && <p className={styles.subtitle}>{event.modalCopy.subtitle}</p>}
+            <p className={styles.role}>{keepSeparators(engagementRole(event))}</p>
+            {event.highlight && <p className={styles.highlight}>{event.highlight}</p>}
+            {event.modalCopy && <p className={styles.description}>{openingSentence(event.modalCopy.description)}</p>}
+            <EventSeal id={event.id} className={styles.seal} />
+          </div>
+          <div className={styles.turn}>
+            <button
+              ref={openRef}
+              type="button"
+              className={styles.open}
+              aria-haspopup="dialog"
+              aria-label={`Open details for ${event.event}`}
+              onClick={(click) => onOpen(event, click.currentTarget)}
+            >
+              See this event
+            </button>
+            {/* aria-disabled rather than disabled, so reaching an end doesn't drop the focus. */}
+            <button type="button" aria-label="Newer event" aria-disabled={newer === undefined} onClick={() => go(newer)}>
+              <ArrowLeft size={17} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Earlier event" aria-disabled={earlier === undefined} onClick={() => go(earlier)}>
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

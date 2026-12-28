@@ -75,7 +75,7 @@ const pressNotes: Record<string, { eyebrow: string; description: ReactNode; note
       'China’s national broadcaster featured Guzheng performance and UK–China cultural exchange work as part of its coverage of Chinese cultural activity overseas.',
     note: 'Broadcast segment',
   },
-  "People's Daily": {
+  'People’s Daily': {
     eyebrow: 'People’s Daily Overseas Edition · 21 August 2025',
     description:
       'Print coverage of performances and community cultural work in the United Kingdom, including collaborations with schools and community organisations.',
@@ -800,7 +800,7 @@ export default function InkExplorationPage() {
                 aria-label={`Play ${activePress.name} coverage video`}
               >
                 <Image
-                  src={activePress.posterUrl || activePress.screenshotUrl || ''}
+                  src={activePress.image.src}
                   alt={`${activePress.name} coverage preview`}
                   fill
                   sizes="(max-width: 860px) 92vw, 46vw"
@@ -818,8 +818,8 @@ export default function InkExplorationPage() {
                 aria-label={`${activePress.linkLabel ?? `Read the ${activePress.name} coverage`} (opens in a new tab)`}
               >
                 <Image
-                  src={activePress.featureImageUrl || activePress.posterUrl || activePress.screenshotUrl || ''}
-                  alt={activePress.featureImageAlt ?? `${activePress.name} coverage preview`}
+                  src={activePress.image.src}
+                  alt={activePress.image.alt}
                   fill
                   sizes="(max-width: 860px) 92vw, 46vw"
                 />
@@ -989,7 +989,7 @@ export default function InkExplorationPage() {
               autoPlay
               controls
               playsInline
-              poster={activePressVideo.posterUrl || activePressVideo.screenshotUrl}
+              poster={activePressVideo.image.src}
             >
               <source src={activePressVideo.videoUrl || undefined} />
             </video>

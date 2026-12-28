@@ -34,12 +34,12 @@ const bodySans = localFont({
   adjustFontFallback: 'Arial',
 })
 
-// Brush lettering for the seals and inscriptions, cut down to the characters used
-// (listed in SectionSeal.tsx). A new character needs a new subset.
-const brush = localFont({
-  src: './fonts/mashanzheng-seal.woff2',
-  weight: '400',
-  variable: '--font-brush',
+// Song, the letterform of Chinese woodblock printing, for the seals and inscriptions.
+// Cut down to the characters used (listed in SectionSeal.tsx); a new one needs a new subset.
+const song = localFont({
+  src: './fonts/noto-serif-sc-seal.woff',
+  weight: '600',
+  variable: '--font-song',
   display: 'swap',
   preload: false,
   adjustFontFallback: false,
@@ -117,7 +117,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en-GB" className={`${structureSans.variable} ${displaySerif.variable} ${bodySans.variable} ${brush.variable}`}>
+    <html lang="en-GB" className={`${structureSans.variable} ${displaySerif.variable} ${bodySans.variable} ${song.variable}`}>
       <body>
         {children}
         <script

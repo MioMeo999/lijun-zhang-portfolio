@@ -12,7 +12,12 @@
   /*
    * Mineral pigments from Chinese painting, muted to sit on paper. Cinnabar is
    * the site's own red. Each kind of work has one (see [data-kind]); the -ink
-   * shades are dark enough for small text.
+   * shades are dark enough for small text, and its scrolls
+   * are mounted on --silk and --silk-deep: straw, lotus root, moon white and celadon.
+   * The deeper silk is woven with its own --damask (clouds for events I led, plum
+   * blossom for performances, bamboo for workshops, and interlocking lozenges, the
+   * sign of people joined together, for community work), and the ends of the roller
+   * (--knob) are ivory, red lacquer, porcelain or jade.
    */
   --cinnabar: #a82c22;
   --azurite: #33688c;
@@ -23,10 +28,41 @@
   --gamboge-ink: #805409;
 }
 
-[data-kind='performance'] { --pigment: var(--cinnabar); --pigment-ink: var(--cinnabar); }
-[data-kind='workshop'] { --pigment: var(--azurite); --pigment-ink: var(--azurite-ink); }
-[data-kind='community'] { --pigment: var(--malachite); --pigment-ink: var(--malachite-ink); }
-[data-kind='led'] { --pigment: var(--gamboge); --pigment-ink: var(--gamboge-ink); }
+[data-kind='performance'] {
+  --pigment: var(--cinnabar);
+  --pigment-ink: var(--cinnabar);
+  --silk: #e3d5ca;
+  --silk-deep: #9d7468;
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cg transform='translate(17 15)'%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(0)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(72)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(144)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(216)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(288)'/%3E%3Ccircle r='1.6'/%3E%3C/g%3E%3Cg transform='translate(38 30)'%3E%3Cg transform='translate(17 15)'%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(0)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(72)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(144)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(216)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(288)'/%3E%3Ccircle r='1.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --knob: linear-gradient(180deg, #8f2f24, #5f1a13);
+}
+
+[data-kind='workshop'] {
+  --pigment: var(--azurite);
+  --pigment-ink: var(--azurite-ink);
+  --silk: #d3dbdc;
+  --silk-deep: #6d8695;
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cpath d='M8 27 24 5M15 17c-5-1-9 1-11 5 5 1 9-1 11-5M19 12c-1-5 1-9 5-10 1 4-1 8-5 10M17 15c4 0 8 2 9 7-5 0-8-3-9-7'/%3E%3Cg transform='translate(36 30)'%3E%3Cpath d='M8 27 24 5M15 17c-5-1-9 1-11 5 5 1 9-1 11-5M19 12c-1-5 1-9 5-10 1 4-1 8-5 10M17 15c4 0 8 2 9 7-5 0-8-3-9-7'/%3E%3C/g%3E%3C/svg%3E");
+  --knob: linear-gradient(180deg, #e9eceb, #7e97a4);
+}
+
+[data-kind='community'] {
+  --pigment: var(--malachite);
+  --pigment-ink: var(--malachite-ink);
+  --silk: #d5dccd;
+  --silk-deep: #7a907d;
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cpath d='M4 15 14 5l10 10-10 10zM14 15 24 5l10 10-10 10zM10 15l4-4 4 4-4 4zM20 15l4-4 4 4-4 4z'/%3E%3Cg transform='translate(42 30)'%3E%3Cpath d='M4 15 14 5l10 10-10 10zM14 15 24 5l10 10-10 10zM10 15l4-4 4 4-4 4zM20 15l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
+  --knob: linear-gradient(180deg, #a9c4ae, #4f7a62);
+}
+
+[data-kind='led'] {
+  --pigment: var(--gamboge);
+  --pigment-ink: var(--gamboge-ink);
+  --silk: #e6dcc6;
+  --silk-deep: #a39271;
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cpath d='M9 24c-5 0-7-6-2-8 0-5 7-6 9-2 3-6 12-4 12 2 6-1 8 7 2 8zM12 20c-3 0-3-4 0-4 2 0 2 3 .5 3M22 20c-3.5 0-3.5-5 0-5 2.500 0 2.500 3.500.500 3.500M31 24c5 0 8 2 12 1'/%3E%3Cg transform='translate(46 30)'%3E%3Cpath d='M9 24c-5 0-7-6-2-8 0-5 7-6 9-2 3-6 12-4 12 2 6-1 8 7 2 8zM12 20c-3 0-3-4 0-4 2 0 2 3 .5 3M22 20c-3.5 0-3.5-5 0-5 2.500 0 2.500 3.500.500 3.500M31 24c5 0 8 2 12 1'/%3E%3C/g%3E%3C/svg%3E");
+  --knob: linear-gradient(180deg, #efe4c8, #b2975f);
+}
 
 html {
   scroll-behavior: smooth;

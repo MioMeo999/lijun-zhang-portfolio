@@ -482,6 +482,8 @@ export const engagementArchive: ArchiveEngagement[] = [
   },
   {
     id: '12',
+    role: 'Speaker · Guzheng artist',
+    highlight: 'Reported in People’s Daily Overseas Edition',
     date: '2025-06-13',
     venue: 'University of Leeds',
     event: 'Hear China · Sounds of the Yangtze and Yellow Rivers',
@@ -489,6 +491,12 @@ export const engagementArchive: ArchiveEngagement[] = [
     images: ['/images/timeline/hear-china-yangtze-yellow-2025.jpg'],
     link: 'https://confucius.leeds.ac.uk/news/hear-china-the-sounds-of-the-yangtze-and-yellow-rivers/',
     linkLabel: 'Read Business Confucius Institute report',
+    externalResources: [
+      {
+        label: 'Read People’s Daily report (in Chinese)',
+        href: 'https://paper.people.com.cn/rmrbhwb/pc/content/202508/21/content_30098228.html',
+      },
+    ],
     modalCopy: {
       subtitle: 'Music shaped by the Yangtze and Yellow Rivers',
       description:

@@ -1,6 +1,6 @@
 /*
- * The archive's instrument and the wall of cards under it. Shared section
- * styles (margins, heading) stay in page.module.css.
+ * The wall of hanging scrolls. The instrument above it has its own styles
+ * (ArchiveStrings.module.css); margins and heading stay in page.module.css.
  */
 .archive {
   position: relative;
@@ -15,198 +15,6 @@
   clip-path: inset(50%);
 }
 
-/* The line of verse the instrument is built on, set as an inscription. */
-.verse {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 0 0 26px;
-}
-
-.verse blockquote {
-  margin: 0;
-  color: var(--cinnabar);
-  font: 400 clamp(1.7rem, 2.3vw, 2.3rem)/1 var(--font-brush), 'Kaiti SC', KaiTi, STKaiti, serif;
-  letter-spacing: .1em;
-  white-space: nowrap;
-}
-
-.verse figcaption {
-  border-left: 1px solid rgba(31, 28, 24, .22);
-  padding-left: 18px;
-  color: var(--ink);
-  font: italic 300 clamp(1.1rem, 1.35vw, 1.35rem)/1.25 var(--font-display), Georgia, serif;
-}
-
-.verse small {
-  display: block;
-  margin-top: 3px;
-  color: #665d52;
-  font: 400 .8125rem/1.4 var(--font-body), Arial, sans-serif;
-}
-
-/* Keys on the left, strings on the right, one row for one row. */
-.instrument {
-  --row: 44px;
-  display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-}
-
-.keys button {
-  display: flex;
-  position: relative;
-  width: 100%;
-  height: var(--row);
-  align-items: center;
-  gap: 12px;
-  border: 0;
-  background: none;
-  padding: 0 18px 0 0;
-  color: var(--ink);
-  cursor: pointer;
-  font: 500 .75rem/1.2 var(--font-sans), Arial, sans-serif;
-  letter-spacing: .12em;
-  text-align: left;
-  text-transform: uppercase;
-  transition: color var(--hover) ease;
-}
-
-.keys button:first-child {
-  height: 40px;
-}
-
-.keys i {
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--pigment);
-  transition: box-shadow var(--hover) ease;
-}
-
-.keys small {
-  margin-left: auto;
-  color: #665d52;
-  font: 300 1.25rem/1 var(--font-display), Georgia, serif;
-  letter-spacing: 0;
-}
-
-.keys button:is(:hover, [aria-pressed='true']) {
-  color: var(--pigment-ink, var(--cinnabar));
-}
-
-.keys button[aria-pressed='true'] small {
-  color: inherit;
-}
-
-.keys button[aria-pressed='true'] i {
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--pigment);
-}
-
-.keys button:focus-visible {
-  outline: 2px solid var(--cinnabar);
-  outline-offset: -3px;
-}
-
-.years {
-  position: relative;
-  height: 40px;
-}
-
-.years > span {
-  position: absolute;
-  bottom: 9px;
-  color: #665d52;
-  font: 400 .8125rem/1 var(--font-body), Arial, sans-serif;
-  font-variant-numeric: tabular-nums;
-  translate: -50% 0;
-  white-space: nowrap;
-}
-
-.years > .eventSlip {
-  z-index: 2;
-  bottom: 4px;
-  background: var(--ink);
-  padding: 8px 13px 9px;
-  color: var(--paper);
-  font: 300 1.125rem/1 var(--font-display), Georgia, serif;
-}
-
-.eventSlip small {
-  margin-left: 9px;
-  opacity: .8;
-  font: 400 .75rem/1 var(--font-body), Arial, sans-serif;
-}
-
-/* The soundboard: paulownia wood, held between two dark end pieces. */
-.strings {
-  position: relative;
-  border-inline: 6px solid #3a2a20;
-  border-radius: 5px;
-  background:
-    repeating-linear-gradient(91deg, rgba(110, 74, 40, .05) 0 2px, transparent 2px 9px, rgba(110, 74, 40, .035) 9px 10px, transparent 10px 23px),
-    linear-gradient(180deg, #e6d7bf, #dcc9ab);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 14px 30px rgba(48, 38, 30, .1);
-  cursor: pointer;
-}
-
-.string {
-  position: relative;
-  height: var(--row);
-  transition: opacity .35s ease;
-}
-
-.string[data-muted] {
-  opacity: .26;
-}
-
-.string svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.string path {
-  fill: none;
-  stroke: var(--pigment);
-  vector-effect: non-scaling-stroke;
-}
-
-.bridges {
-  position: absolute;
-  inset: 0;
-}
-
-/* A bridge: two feet, one string resting on top. */
-.string i {
-  position: absolute;
-  top: calc(50% - 2px);
-  width: 14px;
-  height: 17px;
-  margin-left: -7px;
-  background: var(--pigment-ink);
-  clip-path: polygon(42% 0, 58% 0, 100% 100%, 74% 100%, 61% 58%, 39% 58%, 26% 100%, 0 100%);
-  transform-origin: 50% 0;
-}
-
-.string i[data-pointed] {
-  background: var(--ink);
-}
-
-.plumb {
-  position: absolute;
-  z-index: 1;
-  top: -4px;
-  bottom: 0;
-  width: 1px;
-  background: var(--ink);
-  opacity: .5;
-  pointer-events: none;
-}
-
 /* The wall. */
 .wall {
   display: grid;
@@ -219,24 +27,21 @@
 }
 
 .card {
-  --tilt: 0deg;
   position: relative;
   min-width: 0;
   grid-column: span var(--cols);
-  padding-top: 26px;
+  padding-top: 30px;
   color: var(--ink);
-  transform: rotate(var(--tilt));
-  transform-origin: 50% 3px;
 }
 
 .card[hidden] {
   display: none;
 }
 
-.card:nth-child(5n + 1) { --tilt: -.7deg; }
-.card:nth-child(5n + 2) { --tilt: .5deg; margin-top: 14px; }
-.card:nth-child(5n + 3) { --tilt: -.35deg; margin-top: 4px; }
-.card:nth-child(5n + 4) { --tilt: .65deg; margin-top: 20px; }
+/* Hung at slightly different heights, but always straight: the roller is a weight. */
+.card:nth-child(4n + 2) { margin-top: 18px; }
+.card:nth-child(4n + 3) { margin-top: 6px; }
+.card:nth-child(4n + 4) { margin-top: 24px; }
 
 .wall[data-sorted] .card {
   --ratio: 5 / 4;
@@ -247,29 +52,29 @@
   position: absolute;
   top: 5px;
   left: 50%;
-  width: 46%;
-  height: 22px;
+  width: 38%;
+  height: 26px;
   overflow: visible;
   translate: -50% 0;
 }
 
 .cord path {
   fill: none;
-  stroke: var(--pigment);
-  stroke-width: 1.2;
+  stroke: #8a6f4c;
+  stroke-width: 1.1;
   vector-effect: non-scaling-stroke;
 }
 
-.pin {
+.nail {
   position: absolute;
   z-index: 1;
-  top: 0;
+  top: 1px;
   left: 50%;
-  width: 11px;
-  height: 11px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .55), transparent 42%), var(--pigment);
-  box-shadow: 0 4px 8px rgba(48, 38, 30, .28);
+  background: radial-gradient(circle at 36% 30%, #d9bb84, #94703c 62%, #6e5129);
+  box-shadow: 0 2px 3px rgba(48, 38, 30, .3);
   translate: -50% 0;
 }
 
@@ -279,7 +84,7 @@
   width: 100%;
   border: 0;
   background: none;
-  padding: 0;
+  padding: 0 0 9px;
   color: inherit;
   cursor: pointer;
   font: inherit;
@@ -291,14 +96,90 @@
   outline-offset: 7px;
 }
 
-/* The rod the picture hangs from, with its two turned ends. */
-.entry::before {
+/* The upper rod the cord is tied to, a slim batten the width of the silk. */
+.rod {
   display: block;
   height: 5px;
-  margin-inline: -6px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--pigment) 5px, #3a2a20 5px calc(100% - 5px), var(--pigment) calc(100% - 5px));
+  margin-inline: -2px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #7a5140, #4a2b20 45%, #2f1a13);
+}
+
+/*
+ * Mounted in two silks. The deeper one is the sky above the picture, half as deep
+ * again as the earth below it, woven tone on tone with drifting clouds. Across
+ * the width between them lies a paler panel, edged above and below with a narrow
+ * strip of brocade.
+ */
+.mount {
+  --side: clamp(9px, .85vw, 14px);
+  display: block;
+  position: relative;
+  background-color: var(--silk-deep);
+  background-image:
+    linear-gradient(90deg, rgba(30, 20, 12, .16), transparent 7% 93%, rgba(30, 20, 12, .16)),
+    linear-gradient(180deg, rgba(30, 20, 12, .2), transparent 16px),
+    var(--damask),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 3px);
+  box-shadow: 0 20px 38px -10px rgba(48, 38, 30, .26), 0 3px 9px rgba(48, 38, 30, .1);
+  padding: 50px 0 32px;
+}
+
+.panel {
+  display: block;
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(70, 50, 30, .1), transparent 5% 95%, rgba(70, 50, 30, .1)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 1px, transparent 1px 3px),
+    var(--silk);
+  padding: 17px var(--side) 15px;
+}
+
+/* The brocade: a gold lattice on a dark ground, between two gold threads. */
+.panel::before,
+.panel::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 6px;
+  border-block: 1px solid #c9a76a;
+  background:
+    repeating-linear-gradient(58deg, rgba(217, 189, 133, .5) 0 1px, transparent 1px 3.5px),
+    repeating-linear-gradient(-58deg, rgba(217, 189, 133, .5) 0 1px, transparent 1px 3.5px),
+    color-mix(in srgb, var(--silk-deep) 45%, #241a14);
   content: '';
+}
+
+.panel::before { top: 0; }
+.panel::after { bottom: 0; }
+
+/*
+ * Two ribbons fall down the sky. They were once left loose, to stir in a draught
+ * and keep swallows off the painting; they still stir when a scroll is touched.
+ */
+.ribbons {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 50px;
+}
+
+.ribbons i {
+  position: absolute;
+  top: 0;
+  left: 32%;
+  width: 6px;
+  height: calc(100% - 7px);
+  border-inline: 1px solid #c9a76a;
+  background: #efe6d5;
+  box-shadow: 0 1px 2px rgba(90, 66, 40, .3);
+  transform-origin: 50% 0;
+}
+
+.ribbons i + i {
+  right: 32%;
+  left: auto;
 }
 
 .photo {
@@ -306,63 +187,50 @@
   overflow: hidden;
   position: relative;
   aspect-ratio: var(--ratio);
+  outline: 1px solid rgba(90, 66, 40, .3);
   background: #d7cec1;
-  box-shadow: 0 22px 46px rgba(48, 38, 30, .15), 0 4px 12px rgba(48, 38, 30, .08);
 }
 
 .photo img {
   object-fit: cover;
 }
 
-/* The title slip, framed with a fine inner line like the label on a bound book. */
-.slip {
+/* The paper joined below the picture, where a scroll carries its colophon. */
+.colophon {
   display: grid;
+  align-content: start;
+  min-height: 128px;
+  gap: 8px;
   position: relative;
-  gap: 7px;
-  margin: -18px 10px 0 clamp(14px, 1.6vw, 24px);
-  background: #faf6ee;
-  box-shadow: 0 14px 30px rgba(48, 38, 30, .11), 0 1px 2px rgba(48, 38, 30, .1);
-  padding: 18px 19px 19px;
-}
-
-.slip::after {
-  position: absolute;
-  inset: 5px;
-  border: 1px solid var(--pigment);
-  content: '';
-  opacity: .32;
-  pointer-events: none;
+  margin-top: 7px;
+  outline: 1px solid rgba(90, 66, 40, .18);
+  background: #fbf7ee;
+  padding: 15px clamp(13px, 1.2vw, 20px) 18px;
 }
 
 .meta {
   display: flex;
   align-items: center;
-  gap: 9px;
   color: #665d52;
   font: 500 .6875rem/1 var(--font-sans), Arial, sans-serif;
   letter-spacing: .1em;
 }
 
-.dots,
 .number {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-
-.dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pigment);
-}
-
-.number {
   margin-left: auto;
 }
 
 .number svg {
   color: var(--pigment-ink);
+}
+
+.colophon strong {
+  font: 300 clamp(1.35rem, 1.75vw, 1.85rem)/1.06 var(--font-display), Georgia, serif;
+  letter-spacing: -.01em;
+  text-wrap: balance;
 }
 
 .role {
@@ -373,12 +241,6 @@
   text-wrap: balance;
 }
 
-.slip strong {
-  font: 300 clamp(1.3rem, 1.7vw, 1.8rem)/1.06 var(--font-display), Georgia, serif;
-  letter-spacing: -.01em;
-  text-wrap: balance;
-}
-
 .highlight {
   color: var(--ink);
   font: 500 .8125rem/1.4 var(--font-body), Arial, sans-serif;
@@ -386,16 +248,9 @@
 }
 
 .venue {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
   color: #665d52;
   font: 400 .75rem/1.4 var(--font-body), Arial, sans-serif;
-}
-
-.venue svg {
-  flex: none;
-  margin-top: 2px;
+  text-wrap: balance;
 }
 
 .story {
@@ -406,6 +261,65 @@
   border-bottom: 1px solid currentColor;
   color: var(--cinnabar);
   font: 500 .8125rem/1.5 var(--font-body), Arial, sans-serif;
+  white-space: nowrap;
+}
+
+.colophon .seal {
+  position: absolute;
+  right: clamp(12px, 1.2vw, 20px);
+  bottom: 17px;
+  font-size: 13px;
+}
+
+.colophon :is(.highlight, .venue, .story) {
+  margin-right: 42px;
+}
+
+/* A round picture, as fan paintings are mounted: on plain silk, inside a gold thread. */
+.card[data-moon] .photo {
+  width: 94%;
+  margin: 8px auto 15px;
+  border-radius: 50%;
+  outline: 1px solid #b8955a;
+  outline-offset: 4px;
+}
+
+/* As tall as the scroll, so that sliding it by its own height unrolls the roller. */
+.descent {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.descent i {
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  left: -1px;
+  height: 11px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 34%, rgba(40, 24, 14, .34)), var(--silk-deep);
+  box-shadow: 0 7px 10px -3px rgba(48, 38, 30, .32);
+}
+
+/* The turned ends of the roller. */
+.descent i::before,
+.descent i::after {
+  position: absolute;
+  top: -1px;
+  width: 8px;
+  height: 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .4), transparent 34%, rgba(20, 10, 4, .42)), var(--knob);
+  content: '';
+}
+
+.descent i::before {
+  right: 100%;
+  border-radius: 3px 0 0 3px;
+}
+
+.descent i::after {
+  left: 100%;
+  border-radius: 0 3px 3px 0;
 }
 
 .foot {
@@ -455,12 +369,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card {
-    transition: transform .5s var(--ease-out);
-  }
-
-  .slip,
-  .photo {
+  .mount {
     transition: box-shadow var(--hover-slow) ease;
   }
 
@@ -469,26 +378,36 @@
     transition: translate var(--hover-slow) var(--ease-out);
   }
 
-  /* The bridges are set string by string as the instrument arrives. */
-  [data-reveal][data-in]:not([data-done]) .bridges {
-    animation: setBridges .5s var(--ease-out) calc(var(--n) * 80ms + 140ms) both;
+  /* A scroll arrives by being unrolled, so it neither rises nor fades in place. */
+  [data-motion] .card:not([data-in]) {
+    translate: none;
+  }
+
+  [data-motion] .card[data-in]:not([data-done]) {
+    transition: opacity .2s linear var(--enter-delay, 0ms);
+  }
+
+  .card[data-in]:not([data-done], [data-instant]) .mount {
+    animation: letDown .82s cubic-bezier(.4, 0, .15, 1) var(--enter-delay, 0ms) both;
+  }
+
+  .card[data-in]:not([data-done], [data-instant]) .descent {
+    animation: descend .82s cubic-bezier(.4, 0, .15, 1) var(--enter-delay, 0ms) both;
   }
 }
 
-@keyframes setBridges {
-  from {
-    opacity: 0;
-    translate: 0 9px;
-  }
+@keyframes letDown {
+  from { clip-path: inset(0 -30px 100% -30px); }
+  to { clip-path: inset(0 -30px -50px -30px); }
+}
+
+@keyframes descend {
+  from { translate: 0 -100%; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .photo {
-    box-shadow: 0 30px 60px rgba(48, 38, 30, .19), 0 6px 14px rgba(48, 38, 30, .1);
-  }
-
-  .card:hover .slip::after {
-    opacity: .75;
+  .card:hover .mount {
+    box-shadow: 0 26px 48px -10px rgba(48, 38, 30, .3), 0 4px 11px rgba(48, 38, 30, .12);
   }
 
   .entry:hover :is(.number svg, .story svg) {
@@ -496,35 +415,42 @@
   }
 }
 
-/* Touched, a hanging picture sways from its pin and comes to rest straight. */
+/* Touched, the scroll stirs on its nail and the ribbons flutter, then all hangs still. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card:hover {
-    transform: rotate(0deg);
-  }
-
   .card:hover .entry,
   .card:hover .cord {
-    animation: sway 1.5s ease-out;
-    transform-origin: 50% -21px;
+    animation: sway 1.7s ease-out;
+    transform-origin: 50% -26px;
   }
 
   .card:hover .cord {
     transform-origin: 50% 0;
   }
+
+  .card:hover .ribbons i {
+    animation: flutter 1.5s ease-in-out;
+  }
+
+  .card:hover .ribbons i + i {
+    animation-delay: .11s;
+  }
 }
 
 @keyframes sway {
-  20% { rotate: .55deg; }
-  45% { rotate: -.32deg; }
-  70% { rotate: .14deg; }
+  22% { rotate: .4deg; }
+  48% { rotate: -.22deg; }
+  74% { rotate: .09deg; }
   100% { rotate: 0deg; }
 }
 
-@media (max-width: 1050px) {
-  .instrument {
-    grid-template-columns: 196px minmax(0, 1fr);
-  }
+@keyframes flutter {
+  18% { transform: rotate(-5deg) skewX(3deg); }
+  40% { transform: rotate(4deg) skewX(-3deg); }
+  64% { transform: rotate(-2deg); }
+  100% { transform: none; }
+}
 
+@media (max-width: 1050px) {
   .card,
   .wall[data-sorted] .card {
     grid-column: span 4;
@@ -532,62 +458,15 @@
 }
 
 @media (max-width: 800px) {
-  .verse,
-  .instrument,
   .foot {
     margin-inline: var(--gutter);
   }
 
-  .verse {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .verse figcaption {
-    border: 0;
-    padding: 0;
-  }
-
-  .instrument {
-    grid-template-columns: 164px minmax(0, 1fr);
-  }
-
-  /* 2024 and 2025 start too close together to label both on a phone. */
-  .years > span:first-child {
-    left: 0 !important;
-    translate: 0;
-  }
-
-  .years > span:nth-child(2):not(:last-child) {
-    display: none;
-  }
-
-  .keys button {
-    gap: 9px;
-    padding-right: 12px;
-    letter-spacing: .06em;
-  }
-
-  .strings {
-    border-inline-width: 4px;
-    cursor: default;
-  }
-
-  /* Slim enough that neighbouring bridges stay apart. */
-  .string i {
-    width: 3px;
-    height: 13px;
-    margin-left: -1.5px;
-    border-radius: 0 0 1px 1px;
-    clip-path: none;
-  }
-
   .wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 16px;
-    margin-inline: 16px;
-    padding-top: 34px;
+    column-gap: 26px;
+    margin-inline: 20px;
+    padding-top: 22px;
   }
 
   .card,
@@ -600,18 +479,38 @@
     grid-column: span 2;
   }
 
-  .card:nth-child(5n + 1) { --tilt: -.45deg; }
-  .card:nth-child(5n + 2) { --tilt: .35deg; margin-top: 8px; }
-  .card:nth-child(5n + 4) { --tilt: .4deg; margin-top: 10px; }
+  .card:nth-child(4n + 2) { margin-top: 10px; }
+  .card:nth-child(4n + 3) { margin-top: 0; }
+  .card:nth-child(4n + 4) { margin-top: 12px; }
 
-  .slip {
-    gap: 6px;
-    margin: -12px 4px 0 8px;
-    padding: 14px 13px 15px;
+  .mount {
+    --side: 7px;
+    padding-top: 34px;
+    padding-bottom: 22px;
   }
 
-  .slip::after {
-    inset: 4px;
+  .panel {
+    padding-block: 12px 11px;
+  }
+
+  .ribbons {
+    height: 34px;
+  }
+
+  .colophon .seal {
+    right: 9px;
+    bottom: 11px;
+    font-size: 11.5px;
+  }
+
+  .ribbons i {
+    width: 5px;
+  }
+
+  .colophon {
+    gap: 6px;
+    margin-top: 5px;
+    padding: 12px 10px 13px;
   }
 
   .meta,
@@ -619,11 +518,11 @@
     letter-spacing: .05em;
   }
 
-  .slip strong {
+  .colophon strong {
     font-size: clamp(1.125rem, 4.9vw, 1.45rem);
   }
 
-  .card[data-phone-wide] .slip strong {
+  .card[data-phone-wide] .colophon strong {
     font-size: clamp(1.4rem, 6vw, 1.75rem);
   }
 
