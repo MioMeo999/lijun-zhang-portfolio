@@ -2110,6 +2110,88 @@
   max-width: calc((100dvh - 150px) * 16 / 9);
 }
 
+.pressVideoPanel[data-listed] {
+  max-width: calc((100dvh - 206px) * 16 / 9);
+}
+
+.pressVideoPanel .playerGlow {
+  z-index: -1;
+  filter: blur(70px) saturate(1.2);
+  object-fit: cover;
+  opacity: .34;
+  scale: 1.1 1.14;
+}
+
+:is(.pressVideoHead, .playerFoot) {
+  background: #17130f;
+}
+
+.playerFoot {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-top: 1px solid rgba(244, 239, 230, .18);
+  padding: 0 18px 0 24px;
+  color: rgba(244, 239, 230, .72);
+  font: 400 1.0625rem/1.2 var(--font-display), Georgia, serif;
+}
+
+.playerFoot > span {
+  flex: none;
+}
+
+.playerFoot button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  background: none;
+  padding: 0 6px;
+  color: #f4efe6;
+  cursor: pointer;
+  font: 400 1.1875rem/1.15 var(--font-display), Georgia, serif;
+  text-align: right;
+  transition: color var(--hover) ease;
+}
+
+.playerFoot button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playerFoot small {
+  flex: none;
+  color: rgba(244, 239, 230, .7);
+  font: 400 .8125rem/1 var(--font-body), Arial, sans-serif;
+}
+
+.playerFoot svg {
+  flex: none;
+  transition: translate var(--hover-slow) var(--ease-out);
+}
+
+.playerFoot button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.playerFoot button:not([aria-disabled='true']):hover {
+  color: #e8c98d;
+}
+
+.playerFoot button:not([aria-disabled='true']):hover svg {
+  translate: 4px 0;
+}
+
+.playerFoot button:focus-visible {
+  outline: 2px solid #e8c98d;
+  outline-offset: -2px;
+}
+
 .pressVideoHead {
   gap: 14px;
 }
@@ -2142,11 +2224,26 @@
 }
 
 .videoFrame {
+  position: relative;
+  background: #000;
+}
+
+.videoFrame iframe {
   display: block;
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 0;
-  background: #000;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+
+.videoFrame iframe[data-ready] {
+  opacity: 1;
+}
+
+.videoFrame > img {
+  object-fit: cover;
 }
 
 /* Stepping through the archive inside its dialog. */
@@ -2165,9 +2262,8 @@
 }
 
 /*
- * Paper dyed with indigo until it is almost black, as made for sutras and
- * landscapes in gold. The hills are one drawing (assets/hills.svg), used here in
- * gold and again in ink where the page closes.
+ * Paper dyed with indigo until it is almost black and flecked with gold leaf, as made
+ * for sutras and for landscapes drawn in gold (assets/hills.svg).
  */
 .videos {
   --gold: #cfad70;
@@ -2179,62 +2275,41 @@
   padding-bottom: clamp(230px, 20vw, 330px);
 }
 
-.videos::after,
-.contact::after {
+.videos::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('./assets/flecks.svg') 50% 0;
+  content: '';
+  mask: radial-gradient(90% 46% at 88% 4%, #000, transparent), linear-gradient(0deg, #000, transparent 34%);
+  opacity: .62;
+  pointer-events: none;
+}
+
+.videos::after {
   position: absolute;
   z-index: -1;
   right: 0;
   bottom: 0;
   left: 0;
   height: clamp(170px, 18.75vw, 330px);
-  background: var(--gold);
+  background: linear-gradient(180deg, #e3c68c, #b98f4c 80%);
   content: '';
   mask: url('./assets/hills.svg') 50% 100% / cover no-repeat;
-  opacity: .8;
+  opacity: .82;
   pointer-events: none;
 }
 
+/* Room for the landscape it closes on (ClosingLandscape). */
 .contact {
   position: relative;
   isolation: isolate;
-  padding-bottom: clamp(220px, 19vw, 320px);
+  padding-bottom: clamp(236px, 21vw, 420px);
 }
 
-.contact::after {
-  background: var(--azurite);
-  opacity: .62;
-}
-
-/*
- * The moon of the opening portrait, risen on the empty side of the last page. A
- * flight of wild geese crosses it in the slanting line of a guzheng's bridges,
- * which are named after them.
- */
-.contact::before {
-  position: absolute;
-  z-index: -1;
-  top: clamp(110px, 11vw, 190px);
-  right: 7vw;
-  width: clamp(210px, 25vw, 420px);
-  border-radius: 50%;
-  aspect-ratio: 1;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke='%234f4941' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M41.9 89.8q5.6 -4.5 10.1 2.7q3.4 -7.8 11.2 -5.6m-11.2 5.6l5.6 1.8'/%3E%3Cpath d='M63.4 102.4q5.3 -4.3 9.6 2.6q3.2 -7.5 10.7 -5.3m-10.7 5.3l5.3 1.7'/%3E%3Cpath d='M84.9 109.0q5.0 -4.0 9.1 2.4q3.0 -7.1 10.1 -5.0m-10.1 5.0l5.0 1.6'/%3E%3Cpath d='M100.4 121.6q4.8 -3.8 8.6 2.3q2.9 -6.7 9.6 -4.8m-9.6 4.8l4.8 1.5'/%3E%3Cpath d='M121.9 128.2q4.5 -3.6 8.1 2.2q2.7 -6.3 9.0 -4.5m-9.0 4.5l4.5 1.4'/%3E%3Cpath d='M143.4 140.8q4.2 -3.4 7.6 2.0q2.5 -5.9 8.5 -4.2m-8.5 4.2l4.2 1.4'/%3E%3Cpath d='M158.9 147.4q4.0 -3.2 7.1 1.9q2.4 -5.5 7.9 -4.0m-7.9 4.0l4.0 1.3'/%3E%3Cpath d='M180.4 160.0q3.7 -2.9 6.6 1.8q2.2 -5.1 7.4 -3.7m-7.4 3.7l3.7 1.2'/%3E%3Cpath d='M201.9 166.6q3.4 -2.7 6.1 1.6q2.0 -4.8 6.8 -3.4m-6.8 3.4l3.4 1.1'/%3E%3C/svg%3E") 50% / 100% no-repeat,
-    radial-gradient(circle at 42% 36%, #efe6d6, #e6dbc8 62%, #ddd0ba);
-  content: '';
-}
-
-/* On a phone it rises over the hills instead, clear of the words. */
 @media (max-width: 800px) {
   .contact {
-    padding-bottom: 300px;
-  }
-
-  .contact::before {
-    top: auto;
-    right: 26px;
-    bottom: 104px;
-    width: 148px;
+    padding-bottom: 310px;
   }
 }
 

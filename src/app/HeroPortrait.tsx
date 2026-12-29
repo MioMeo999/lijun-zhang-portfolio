@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
+import heroFar from './assets/hero-far.webp'
+import heroNear from './assets/hero-near.webp'
 import { NameSeal } from './SectionSeal'
 import { stringAt } from './stringMotion'
 import styles from './HeroPortrait.module.css'
@@ -28,13 +30,6 @@ const GREEN_STRING = 3
 const RING_GAP_MS = 900
 // Left alone, the instrument still sounds a quiet note now and then.
 const IDLE_NOTE_MS = 9000
-
-// Three ranges of hills behind the portrait, far to near, in azurite and malachite.
-const HILLS = [
-  'M0 190C40 170 70 120 110 110S170 150 205 140 270 60 320 52 390 110 430 112 490 78 530 74 600 130 650 134 730 118 760 110V300H0Z',
-  'M0 230C60 214 90 170 150 168S230 206 280 200 370 140 430 142 520 196 580 190 690 150 760 160V300H0Z',
-  'M0 262C80 246 130 220 200 226S330 256 410 244 560 206 640 214 730 232 760 228V300H0Z',
-]
 
 type Vibration = { at: number; swing: number; bend: number }
 
@@ -200,16 +195,8 @@ export function HeroPortrait() {
       <span className={styles.sun} aria-hidden="true" />
       <span ref={ringRef} className={styles.ring} aria-hidden="true" />
       <div className={styles.hills} aria-hidden="true">
-        {HILLS.map((path, index) => (
-          <svg key={path} viewBox="0 0 760 300" preserveAspectRatio="none">
-            <linearGradient id={`hill-${index}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="currentColor" stopOpacity=".78" />
-              <stop offset=".55" stopColor="currentColor" stopOpacity=".26" />
-              <stop offset=".95" stopColor="currentColor" stopOpacity="0" />
-            </linearGradient>
-            <path d={path} fill={`url(#hill-${index})`} />
-          </svg>
-        ))}
+        <Image src={heroFar} alt="" sizes="(max-width: 760px) 110vw, 700px" loading="eager" />
+        <Image src={heroNear} alt="" sizes="(max-width: 760px) 110vw, 700px" loading="eager" />
       </div>
       <p className={styles.inscription} aria-hidden="true">
         <span lang="zh-Hans">古筝</span>
@@ -220,7 +207,7 @@ export function HeroPortrait() {
           src="/images/about-portrait.jpg"
           alt="Lijun Zhang in red, playing the guzheng."
           fill
-          sizes="(max-width: 760px) 89vw, (max-width: 1440px) 36vw, 520px"
+          sizes="(max-width: 760px) 100vw, (max-width: 1440px) 42vw, 614px"
           preload
         />
         <div className={styles.strings} data-drift-with aria-hidden="true">

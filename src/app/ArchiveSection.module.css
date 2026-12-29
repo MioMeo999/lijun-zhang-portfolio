@@ -109,7 +109,7 @@
  * Mounted in two silks. The deeper one is the sky above the picture, half as deep
  * again as the earth below it, woven tone on tone with drifting clouds. Across
  * the width between them lies a paler panel, edged above and below with a narrow
- * strip of brocade.
+ * strip of brocade in a third colour.
  */
 .mount {
   --side: clamp(9px, .85vw, 14px);
@@ -146,7 +146,7 @@
   background:
     repeating-linear-gradient(58deg, rgba(217, 189, 133, .5) 0 1px, transparent 1px 3.5px),
     repeating-linear-gradient(-58deg, rgba(217, 189, 133, .5) 0 1px, transparent 1px 3.5px),
-    color-mix(in srgb, var(--silk-deep) 45%, #241a14);
+    var(--brocade);
   content: '';
 }
 
@@ -172,7 +172,7 @@
   width: 6px;
   height: calc(100% - 7px);
   border-inline: 1px solid #c9a76a;
-  background: #efe6d5;
+  background: var(--ribbon, #efe6d5);
   box-shadow: 0 1px 2px rgba(90, 66, 40, .3);
   transform-origin: 50% 0;
 }
@@ -198,6 +198,7 @@
 /* The paper joined below the picture, where a scroll carries its colophon. */
 .colophon {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   min-height: 128px;
   gap: 8px;
@@ -522,6 +523,11 @@
     font-size: clamp(1.125rem, 4.9vw, 1.45rem);
   }
 
+  .story {
+    gap: 4px;
+    font-size: .75rem;
+  }
+
   .card[data-phone-wide] .colophon strong {
     font-size: clamp(1.4rem, 6vw, 1.75rem);
   }
@@ -533,5 +539,17 @@
 
   .toggle {
     justify-content: space-between;
+  }
+}
+
+/* On the narrowest phones the seal is pressed below the words, not beside them. */
+@media (max-width: 380px) {
+  .colophon .seal {
+    position: static;
+    justify-self: end;
+  }
+
+  .colophon :is(.highlight, .venue, .story) {
+    margin-right: 0;
   }
 }

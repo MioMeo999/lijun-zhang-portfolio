@@ -80,13 +80,15 @@ function StoryPhoto({
 }) {
   return (
     <figure className={styles.photo}>
-      <Image
-        src={`${cultureUnboxedImages}/${photo.filename}`}
-        width={photo.width}
-        height={photo.height}
-        alt={photo.alt}
-        sizes={sizes}
-      />
+      <div data-wash={photo.height > photo.width ? 'tall' : 'slim'}>
+        <Image
+          src={`${cultureUnboxedImages}/${photo.filename}`}
+          width={photo.width}
+          height={photo.height}
+          alt={photo.alt}
+          sizes={sizes}
+        />
+      </div>
       <figcaption>{photo.caption}</figcaption>
     </figure>
   )

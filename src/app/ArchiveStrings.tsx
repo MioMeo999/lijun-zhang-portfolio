@@ -1,6 +1,6 @@
 'use client'
 
-import { type PointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { ArchiveEngagement } from '@/data/portfolioEngagements'
@@ -14,6 +14,7 @@ import {
   openingSentence,
   photoPosition,
   preloadPhoto,
+  silkOf,
 } from './archiveShared'
 import bridge from './assets/bridge.webp'
 import head from './assets/head.webp'
@@ -29,6 +30,9 @@ const GLISSANDO_STEP_MS = 42
 // A pointer on its way across the strings doesn't stop at each one, so the
 // photograph waits until it has.
 const DWELL_MS = 90
+// Five strings make an octave, and a string sets its octaves trembling with it.
+const OCTAVE = 5
+const WAVE_MS = 520
 
 const LEAF_SIZES = '(max-width: 800px) 92vw, 42vw'
 
@@ -60,8 +64,8 @@ function openingString(strung: ArchiveEngagement[], filter: ArchiveFilter, onWal
 
 /**
  * The archive on the strings of a guzheng. Twenty-one strings hold the twenty-one
- * latest events, newest first as on the wall below, each on a bridge inlaid in the colour of that
- * kind of work. The event on the string being played is laid out beneath it as an
+ * latest events, newest first as on the wall below, each on a plain bridge. Only the
+ * string being played takes colour: that of its kind of work. The event on the string being played is laid out beneath it as an
  * album leaf; choosing a kind of work sounds the strings that belong to it and
  * sorts the scrolls below.
  *
@@ -87,6 +91,7 @@ export function ArchiveStrings({
   const boardRef = useRef<HTMLDivElement>(null)
   const openRef = useRef<HTMLButtonElement>(null)
   const pathsRef = useRef<(SVGPathElement | null)[]>([])
+  const wavesRef = useRef<SVGGElement>(null)
   const ringing = useRef(new Map<number, Ringing>())
   const frame = useRef(0)
   const dwell = useRef<number | undefined>(undefined)
@@ -137,6 +142,24 @@ export function ArchiveStrings({
       sounding.clear()
     }
   }, [stage])
+
+  /** Plays a string by hand: a glint runs both ways along it, and its octaves answer. */
+  const strike = (index: number, swing: number, x: number) => {
+    pluck(index, swing, bendAt(index, x))
+    for (const octave of [index - OCTAVE, index + OCTAVE]) {
+      if (strung[octave] && !ringing.current.has(octave)) pluck(octave, swing * .24, .5, 70)
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    stage.waves(index, x).forEach((path, way) => {
+      const wave = wavesRef.current?.children[way]
+      wave?.getAnimations().forEach((running) => running.cancel())
+      wave?.setAttribute('d', path)
+      wave?.animate(
+        { strokeDashoffset: [.16, -1], opacity: [.95, .95, 0] },
+        { duration: WAVE_MS, easing: 'cubic-bezier(.3, .5, .5, 1)' },
+      )
+    })
+  }
 
   // One run across the strings, low to high, as they come into view.
   useEffect(() => {
@@ -204,7 +227,7 @@ export function ArchiveStrings({
     if (!from) return
     strung.forEach((_, index) => {
       if ((from.y < stage.heightAt(index, from.x)) === (to.y < stage.heightAt(index, to.x))) return
-      pluck(index, Math.min(6.5, 3.5 + Math.abs(to.y - from.y) * .06), bendAt(index, to.x))
+      strike(index, Math.min(6.5, 3.5 + Math.abs(to.y - from.y) * .06), to.x)
     })
   }
 
@@ -233,7 +256,7 @@ export function ArchiveStrings({
               aria-pressed={filter === id}
               onClick={() => choose(filter === id ? 'all' : id)}
             >
-              <i aria-hidden="true" />
+              <svg viewBox="0 0 14 15" aria-hidden="true"><path d="M7 .5c.7 5.600 2.700 10.600 6.500 14H9.700C8.300 12.200 7.400 9.800 7 7.200c-.4 2.600-1.300 5-2.700 7.300H.5C4.300 11.100 6.300 6.100 7 .5Z" /></svg>
               {name} <small>{items.filter(holds).length}</small>
             </button>
           ))}
@@ -265,20 +288,15 @@ export function ArchiveStrings({
             <image href={tail.src} {...stage.tail} />
             {stage.head && <image href={head.src} {...stage.head} />}
             {strung.map((item, index) => {
-              const [x, y] = stage.strings[index].foot
+              const { foot: [x, y], size } = stage.strings[index]
               return (
-                <g key={item.id} transform={`translate(${x} ${y})`}>
+                <g key={item.id} transform={`translate(${x} ${y}) scale(${size})`}>
                   <g
                     className={styles.bridge}
-                    data-kind={kind ? kind.id : mainKind(item)}
                     data-held={index === held ? '' : undefined}
                     data-muted={kind && !kind.holds(item) ? '' : undefined}
                   >
                     <image href={bridge.src} {...stage.sprite} />
-                    <g transform={stage.inlay}>
-                      <circle r="1" />
-                      <circle className={styles.gleam} cx=".3" cy=".4" r=".3" />
-                    </g>
                   </g>
                 </g>
               )
@@ -297,6 +315,10 @@ export function ArchiveStrings({
                 style={{ strokeWidth: 1.5 - index * .03 }}
               />
             ))}
+            <g ref={wavesRef} className={styles.waves}>
+              <path pathLength={1} />
+              <path pathLength={1} />
+            </g>
           </svg>
           <svg className={styles.windings} viewBox={`0 0 ${stage.width} ${stage.height}`}>
             <path d={stage.windings} />
@@ -304,15 +326,16 @@ export function ArchiveStrings({
         </div>
       </div>
 
-      <div className={styles.leaf} data-kind={mainKind(event)} data-reveal="visual">
+      <div className={styles.leaf} data-kind={mainKind(event)} data-silk={silkOf(event)} data-reveal="visual">
         <button
           type="button"
           className={styles.picture}
+          data-wash="leaf"
           tabIndex={-1}
           aria-hidden="true"
           onClick={() => onOpen(event, openRef.current)}
         >
-          {/* The photograph being left stays underneath, so the next one fades over it. */}
+          {/* The photograph being left stays underneath while the next one soaks through it. */}
           {[leaf.previous, leaf.index].map((index) => index !== undefined && (
             <Image
               key={strung[index].id}
@@ -321,7 +344,10 @@ export function ArchiveStrings({
               fill
               sizes={LEAF_SIZES}
               data-turning={leaf.previous !== undefined && index === leaf.index ? '' : undefined}
-              style={{ objectPosition: photoPosition(strung[index]) }}
+              style={{
+                objectPosition: photoPosition(strung[index]),
+                '--from': `${(index / (strung.length - 1)) * 100}%`,
+              } as CSSProperties}
             />
           ))}
         </button>

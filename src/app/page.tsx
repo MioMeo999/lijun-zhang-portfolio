@@ -11,11 +11,12 @@ import {
 import { performanceVideos } from '@/data/portfolioMedia'
 import styles from './page.module.css'
 import { ArchiveSection } from './ArchiveSection'
+import { ClosingLandscape } from './ClosingLandscape'
 import { CopyEmail } from './CopyEmail'
 import { PressSection } from './PressSection'
 import { SiteHeader } from './SiteHeader'
-import { isPlainClick, VideoModal, type VideoModalHandle } from './VideoModal'
-import { type PlayVideo, VideoProgramme } from './VideoProgramme'
+import { isPlainClick, type PlayableVideo, VideoModal, type VideoModalHandle } from './VideoModal'
+import { cover, type PlayVideo, VideoProgramme, type VideoProgrammeHandle } from './VideoProgramme'
 import { PortfolioOpening } from './PortfolioOpening'
 import { ContactQrCodes } from './ContactQrCodes'
 import { NameSeal, SectionSeal } from './SectionSeal'
@@ -57,16 +58,25 @@ const enquiries = [
   href: `mailto:zhanglijun109@gmail.com?subject=${encodeURIComponent(subject)}`,
 }))
 
+// The films that can be played here, one after another.
+const playable = performanceVideos.filter((video) => !video.youtubeOnly)
+const playlist: PlayableVideo[] = playable.map((video) => ({
+  title: video.title,
+  youtubeId: video.youtubeId,
+  poster: cover(video),
+}))
+
 export default function InkResonancePage() {
   const siteRef = useRef<HTMLDivElement>(null)
   const scrollProgressRef = useRef<HTMLSpanElement>(null)
   const videoModalRef = useRef<VideoModalHandle>(null)
+  const programmeRef = useRef<VideoProgrammeHandle>(null)
 
   const playVideo: PlayVideo = useCallback((video, event) => {
     if (!isPlainClick(event)) return
     event.preventDefault()
     videoModalRef.current?.open(
-      { title: video.title, youtubeId: video.youtubeId },
+      playlist[playable.indexOf(video)],
       event.currentTarget,
     )
   }, [])
@@ -97,11 +107,11 @@ export default function InkResonancePage() {
             </div>
             <p data-reveal="copy">
               Hear the guzheng on its own, alongside other Chinese instruments
-              and in conversation with piano and dance.
+              and in conversation with the kora, the piano and dance.
             </p>
           </div>
 
-          <VideoProgramme onPlay={playVideo} />
+          <VideoProgramme ref={programmeRef} onPlay={playVideo} />
         </section>
 
         <PressSection onPlay={(video, trigger) => videoModalRef.current?.open(video, trigger)} />
@@ -155,10 +165,15 @@ export default function InkResonancePage() {
             </div>
             <ContactQrCodes />
           </div>
+          <ClosingLandscape />
         </section>
       </main>
 
-      <VideoModal ref={videoModalRef} />
+      <VideoModal
+        ref={videoModalRef}
+        playlist={playlist}
+        onShow={(index) => programmeRef.current?.bringOn(performanceVideos.indexOf(playable[index]))}
+      />
 
       <footer className={styles.footer}>
         <a href="#home" className={styles.footerIdentity}>

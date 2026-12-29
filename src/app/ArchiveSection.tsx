@@ -14,6 +14,7 @@ import {
   mainKind,
   photoPosition,
   preloadMemoirImage,
+  silkOf,
   wideArchiveImages,
 } from './archiveShared'
 import { carryPhotoAcross } from './photoTransition'
@@ -295,6 +296,7 @@ function ArchiveCard({
       className={styles.card}
       data-memoir={item.id}
       data-kind={mainKind(item)}
+      data-silk={silkOf(item)}
       data-moon={moonViews.has(index) ? '' : undefined}
       data-phone-wide={phoneWideIds.has(item.id) ? '' : undefined}
       data-reveal="visual"

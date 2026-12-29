@@ -152,6 +152,14 @@
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* The colour runs out before the edge, so the pictures reach a little past the column. */
+.photo [data-wash] {
+  margin-inline: -3%;
+}
+
+.poster img {
   background: #e5ddd1;
 }
 
@@ -171,11 +179,9 @@
 }
 
 .frames {
-  position: relative;
-  isolation: isolate;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #e5ddd1;
+  margin-inline: -3%;
   touch-action: pan-y pinch-zoom;
 }
 

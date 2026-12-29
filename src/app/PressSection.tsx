@@ -2,7 +2,7 @@
 
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ArrowUpRight, Play } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react'
 import { furtherCoverage, type PressItem, pressItems } from '@/data/portfolioMedia'
 import { SectionSeal } from './SectionSeal'
 import { useGlidingMark } from './useGlidingMark'
@@ -70,6 +70,8 @@ export function PressSection({
   const [{ active, previous }, setTurn] = useState<{ active: number; previous?: number }>({ active: 0 })
   const tabsRef = useRef<HTMLDivElement>(null)
   useGlidingMark(tabsRef, '[role="tab"]', '[aria-selected="true"]', String(active))
+
+  const following = (active + 1) % pressItems.length
 
   const turnTo = (index: number) => {
     if (index !== active) setTurn({ active: index, previous: active })
@@ -145,6 +147,15 @@ export function PressSection({
             <span>{active + 1} / {pressItems.length}</span>
             <i />
           </span>
+          {/* Outside the pages, so turning one doesn't take the focus with it. */}
+          <button
+            type="button"
+            className={styles.next}
+            aria-label={`Turn to ${pressItems[following].name}`}
+            onClick={() => turnTo(following)}
+          >
+            <small>Next</small> {pressItems[following].name} <ArrowRight size={15} aria-hidden="true" />
+          </button>
         </div>
       </div>
 
@@ -194,6 +205,7 @@ function PressPicture({
             event.currentTarget,
           )}
           aria-label={`Play the ${item.name} clip`}
+          data-still
         >
           {picture}
           <span className={styles.play}><Play size={15} fill="currentColor" aria-hidden="true" /> Play the clip</span>

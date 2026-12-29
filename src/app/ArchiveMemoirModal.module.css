@@ -103,6 +103,8 @@
     linear-gradient(90deg, rgba(20, 10, 4, .46), rgba(255, 255, 255, .3) 34%, transparent 58%, rgba(20, 10, 4, .5)),
     var(--damask),
     var(--silk-deep);
+  /* The woven pattern passes round the roller as the scroll is wound on. */
+  background-position: 0 0, calc(var(--wind) * -46px) 0, 0 0;
   box-shadow: 7px 0 16px -4px rgba(30, 20, 12, .5);
 }
 
@@ -139,6 +141,7 @@
 
 .mounting {
   position: sticky;
+  z-index: 1;
   top: 0;
   display: grid;
   height: var(--h);
@@ -146,7 +149,7 @@
   place-items: center;
   border-inline: 1px solid #c9a76a;
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 1px, transparent 1px 3px), var(--silk);
-  box-shadow: -6px 0 0 -1px color-mix(in srgb, var(--silk-deep) 45%, #241a14), -7px 0 0 -1px #c9a76a;
+  box-shadow: -6px 0 0 -1px var(--brocade), -7px 0 0 -1px #c9a76a;
   padding-inline: clamp(24px, 2.6vw, 38px);
 }
 
@@ -154,9 +157,62 @@
   position: relative;
   width: min((var(--h) - 76px) * var(--ratio), 39vw, 560px);
   aspect-ratio: var(--ratio);
-  outline: 1px solid rgba(90, 66, 40, .34);
-  outline-offset: 5px;
-  background: color-mix(in srgb, var(--silk) 80%, #8a7458);
+  /* Painted on the silk, not framed on it. */
+  --ground: var(--silk);
+}
+
+.mounting[data-widens] .photo {
+  cursor: zoom-in;
+}
+
+.leaf[data-wide] .mounting[data-widens] .photo {
+  cursor: zoom-out;
+  translate: var(--dx) 0;
+  scale: var(--grow);
+}
+
+/* The silk the photograph unrolls onto, wound up behind it until then. */
+.mounting::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--span, 100%);
+  border-right: 1px solid #c9a76a;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 1px, transparent 1px 3px), var(--silk);
+  clip-path: inset(0 100% 0 0);
+  content: '';
+}
+
+.leaf[data-wide] .mounting::before {
+  clip-path: inset(0);
+}
+
+.widen {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #4d443a;
+  cursor: pointer;
+  transition: background var(--hover) ease, color var(--hover) ease;
+}
+
+.widen:hover {
+  background: var(--ink);
+  color: #fbf7ee;
+}
+
+.widen:focus-visible {
+  outline: 2px solid var(--pigment);
+  outline-offset: 1px;
 }
 
 .photo img {
@@ -309,6 +365,10 @@
   font-size: 17px;
 }
 
+.leaf[data-wide] .paper > * {
+  opacity: 0;
+}
+
 /* The events on either side. */
 .steps {
   position: relative;
@@ -456,6 +516,26 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .roller i {
+    transition: background-position .62s var(--ease-out);
+  }
+
+  .mounting .photo {
+    transition: translate .72s var(--roll), scale .72s var(--roll);
+  }
+
+  .mounting::before {
+    transition: clip-path .72s var(--roll);
+  }
+
+  .paper > * {
+    transition: opacity .3s ease .3s;
+  }
+
+  .leaf[data-wide] .paper > * {
+    transition: opacity .16s ease;
+  }
+
   /* The colophon is read after the picture, so it settles after it. */
   .leaf:not([data-stepped], [data-leaving]) .paper > * {
     animation: write .5s var(--ease-out) .26s backwards;
@@ -584,7 +664,8 @@
     margin: 30px 0 0;
     border-block: 1px solid #c9a76a;
     border-inline: 0;
-    box-shadow: 0 -6px 0 -1px color-mix(in srgb, var(--silk-deep) 45%, #241a14), 0 -7px 0 -1px #c9a76a;
+    z-index: auto;
+    box-shadow: 0 -6px 0 -1px var(--brocade), 0 -7px 0 -1px #c9a76a;
     padding: 20px;
   }
 

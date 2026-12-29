@@ -50,6 +50,8 @@ export type StageSize = keyof typeof LAYOUTS
 
 /** The rendered bridge: its frame, in millimetres around the middle of its foot. */
 const SPRITE = { x: -72, y: -66, width: 108, height: 96 }
+/** Bridges are cut in order of size: the bass is carried a little higher than the treble. */
+const bridgeSize = (t: number) => .96 - .14 * t
 /** Stage units to a millimetre: 21 strings are 300 mm across. */
 const MM = 1.26
 
@@ -71,11 +73,14 @@ function makeStage({ width, height, scale, tail, head, from, to }: Layout) {
     // The gaps close a little towards the treble, as they do on the instrument.
     const foot: Point = [mix(from, to, t * (1.12 - .12 * t)), tail[1] + scale * (96 + (DEPTH / 2) * t)]
     const start = place(tail, tailEdge(t) - NUT * slope, t, crown(t) + 9)
+    const size = bridgeSize(t)
     return {
       foot,
+      /** Its bridge, against the one that was drawn. */
+      size: round(size),
       pin: place(tail, tailEdge(t) - PIN * slope, t, crown(t) - 2),
       start,
-      top: [foot[0], foot[1] - 58 * .86 * MM * scale] as Point,
+      top: [foot[0], foot[1] - 58 * .86 * MM * scale * size] as Point,
       end: head ? place(head, HEAD_EDGE + NUT, t, crown(t) + 9) : [width, start[1]] as Point,
       farPin: head && place(head, HEAD_EDGE + PIN, t, crown(t) - 2),
     }
@@ -111,8 +116,12 @@ function makeStage({ width, height, scale, tail, head, from, to }: Layout) {
       width: round(SPRITE.width * mm),
       height: round(SPRITE.height * mm),
     },
-    /** Puts a circle of radius 1 in the recess on the bridge's face. */
-    inlay: `matrix(${[-.62 * 4, .5 * 4, 0, -.86 * 4, 4.2, -18.9].map((value) => round(value * mm)).join(' ')})`,
+    /** The two ways a wave runs from where a string was touched: to the bridge, and to the head. */
+    waves: (index: number, x: number) => {
+      const { top, end } = strings[index]
+      const from: Point = [x, heightAt(index, x)]
+      return [`M${write([from, top])}`, `M${write([from, end])}`]
+    },
     /**
      * A string's path. Plucked, the length that sounds, from the bridge to the
      * head, bows by `offset` where it was touched (`bend`, 0 to 1 along it).

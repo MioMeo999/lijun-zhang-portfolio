@@ -81,7 +81,7 @@ export function OpeningGallery() {
         }
       }}
     >
-      <div ref={frames} className={styles.frames}>
+      <div ref={frames} className={styles.frames} data-wash="wide">
         {moments.map((moment, i) => (
           <Image
             key={moment.file}

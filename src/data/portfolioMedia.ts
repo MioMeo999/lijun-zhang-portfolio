@@ -35,6 +35,13 @@ export const performanceVideos: PerformanceVideo[] = [
     featured: true,
   },
   {
+    id: '12',
+    title: 'Auld Lang Syne · Guzheng and kora',
+    youtubeId: 'PtH5jvfYk6c',
+    category: 'Cross-Cultural',
+    featured: true,
+  },
+  {
     id: '4',
     title: 'Ensemble of Folk Chinese Instruments',
     youtubeId: 'r_z4RZtPSLE',

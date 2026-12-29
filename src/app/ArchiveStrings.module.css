@@ -18,6 +18,7 @@
 }
 
 .keys button {
+  position: relative;
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -33,14 +34,17 @@
   transition: color var(--hover) ease;
 }
 
-/* The same round inlay the bridges carry. */
-.keys i {
-  width: 9px;
-  height: 9px;
-  border: 1px solid var(--pigment);
-  border-radius: 50%;
-  background: var(--pigment);
-  transition: box-shadow var(--hover) ease;
+/* A bridge. Like those on the strings it is plain until it is chosen. */
+.keys svg {
+  width: 12px;
+  height: 13px;
+  flex: none;
+  fill: #a79a86;
+  transition: fill var(--hover) ease;
+}
+
+.keys button:is(:hover, [aria-pressed='true']) svg {
+  fill: var(--pigment);
 }
 
 .keys small {
@@ -52,8 +56,22 @@
   color: var(--pigment-ink, var(--ink));
 }
 
-.keys button[aria-pressed='true'] i {
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--pigment);
+/* A line drawn under the choice, from its first letter. */
+.keys button::after {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  left: 0;
+  height: 1px;
+  background: var(--pigment, var(--ink));
+  content: '';
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale .42s var(--ease-out);
+}
+
+.keys button[aria-pressed='true']::after {
+  scale: 1 1;
 }
 
 .hint {
@@ -107,16 +125,6 @@
   opacity: .2;
 }
 
-.bridge circle {
-  fill: var(--pigment);
-  transition: fill .4s ease;
-}
-
-.bridge .gleam {
-  fill: #fff;
-  fill-opacity: .42;
-}
-
 /* On a layer of their own, so a ringing string never repaints the wood. */
 .strings {
   will-change: transform;
@@ -143,6 +151,17 @@
   stroke-width: 2.2px !important;
 }
 
+/* The glint that runs along a string when it is played. */
+.strings .waves path {
+  opacity: 0;
+  stroke: #fffaf0;
+  stroke-dasharray: .16 2;
+  stroke-linecap: round;
+  stroke-width: 2.4px;
+  transition: none;
+  vector-effect: none;
+}
+
 .windings path {
   fill: none;
   stroke: #b23a2c;
@@ -164,12 +183,10 @@
 
 .picture {
   overflow: hidden;
-  position: relative;
   aspect-ratio: 16 / 10;
+  margin: -2.5% -2% -2.5% -5%;
   border: 0;
-  outline: 1px solid rgba(90, 66, 40, .24);
-  outline-offset: 5px;
-  background: var(--silk);
+  background: none;
   padding: 0;
   cursor: pointer;
 }
@@ -297,8 +314,10 @@
     translate: 0 -4px;
   }
 
+  /* Colour spreads down through the paper from below the string that was played. */
   .picture img[data-turning] {
-    animation: turn .42s ease both;
+    animation: soak .95s cubic-bezier(.3, .1, .3, 1) both;
+    mask-image: radial-gradient(110% 130% at var(--from) -8%, #000 calc(var(--soak) - 46%), transparent var(--soak));
   }
 
   .story > * {
@@ -314,8 +333,9 @@
   }
 }
 
-@keyframes turn {
-  from { opacity: 0; }
+@keyframes soak {
+  from { --soak: 4%; }
+  to { --soak: 160%; }
 }
 
 @keyframes settle {

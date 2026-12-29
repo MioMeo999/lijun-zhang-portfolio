@@ -11,7 +11,7 @@ import {
   useState,
 } from 'react'
 import Image from 'next/image'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, Minimize2, Play, X } from 'lucide-react'
 import { archiveSeals } from '@/data/archiveSeals'
 import type { ArchiveEngagement } from '@/data/portfolioEngagements'
 import {
@@ -24,6 +24,7 @@ import {
   photoPosition,
   photoRatio,
   preloadMemoirImage,
+  silkOf,
 } from './archiveShared'
 import { EventSeal } from './SectionSeal'
 import { useDialogMotion } from './useDialogMotion'
@@ -36,6 +37,9 @@ export type ArchiveMemoirModalHandle = {
 type OpenMemoir = { engagement: ArchiveEngagement; previous?: ArchiveEngagement }
 
 const SWIPE_PX = 45
+// Where there is room beside the photograph to unroll it further.
+const WIDE_SCREEN = '(min-width: 801px) and (min-height: 561px)'
+const WIDE_SIZES = '1120px'
 
 // The card's thumbnail stands in until the full photo arrives, if the card has loaded one.
 const thumbnailOf = (engagement: ArchiveEngagement) =>
@@ -82,10 +86,11 @@ export function ArchiveMemoirModal({
 
 /**
  * An event as a handscroll. The two rollers part and the scroll opens between
- * them: the photograph mounted on silk in the colour of that kind of work, then
+ * them: the photograph on the same silk its scroll is mounted on, then
  * the paper joined after it, where the colophon and the seal go. On a phone it is
  * a hanging scroll and unrolls downwards. Stepping to another event rolls on in
- * the direction of travel.
+ * the direction of travel, and the rollers turn with it. A landscape photograph can be
+ * unrolled across the whole scroll to look at it closely.
  */
 function MemoirDialog({
   item: { engagement, previous },
@@ -108,6 +113,8 @@ function MemoirDialog({
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   // The event whose entrance has played out; until then the one being left stays beneath it.
   const [settled, setSettled] = useState<string>()
+  // The event whose photograph has been unrolled over the words.
+  const [wide, setWide] = useState<string>()
   const index = items.indexOf(engagement)
   const newer = items[index - 1]
   const earlier = items[index + 1]
@@ -139,10 +146,16 @@ function MemoirDialog({
       className={styles.dialog}
       data-closing={isClosing ? '' : undefined}
       data-kind={mainKind(engagement)}
+      data-silk={silkOf(engagement)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="memoir-modal-title"
       onKeyDown={(event) => {
+        // Escape first rolls a widened photograph back, then closes the scroll.
+        if (event.key === 'Escape' && wide === engagement.id) {
+          event.stopPropagation()
+          setWide(undefined)
+        }
         if (event.key === 'ArrowLeft') step(newer)
         if (event.key === 'ArrowRight') step(earlier)
       }}
@@ -152,7 +165,7 @@ function MemoirDialog({
         <X size={20} aria-hidden="true" />
       </button>
 
-      <div className={styles.scroll}>
+      <div className={styles.scroll} style={{ '--wind': index } as CSSProperties}>
         <div
           ref={sheetRef}
           className={styles.sheet}
@@ -170,6 +183,8 @@ function MemoirDialog({
             key={engagement.id}
             engagement={engagement}
             direction={previous && direction}
+            isWide={wide === engagement.id}
+            onWiden={() => setWide(wide === engagement.id ? undefined : engagement.id)}
             onSettled={() => setSettled(engagement.id)}
           />
         </div>
@@ -219,15 +234,39 @@ function Leaf({
   engagement,
   isLeaving = false,
   direction,
+  isWide = false,
+  onWiden,
   onSettled,
 }: {
   engagement: ArchiveEngagement
   isLeaving?: boolean
   /** Which way the reader stepped to get here; undefined when the scroll was just opened. */
   direction?: 1 | -1
+  isWide?: boolean
+  onWiden?: () => void
   onSettled?: () => void
 }) {
+  const mountingRef = useRef<HTMLDivElement>(null)
+  const ratio = photoRatio(engagement)
+  const [canWiden] = useState(() => !isLeaving && ratio > 1.15 && window.matchMedia(WIDE_SCREEN).matches)
   const seal = archiveSeals[engagement.id]
+
+  // The photograph is measured where it hangs, then carried to the middle and enlarged.
+  const widen = () => {
+    const mounting = mountingRef.current
+    const photo = mounting?.querySelector<HTMLElement>('[data-wash]')
+    const leaf = mounting?.parentElement
+    const paper = mounting?.nextElementSibling
+    if (!mounting || !photo || !leaf || !paper) return
+    const room = paper.getBoundingClientRect().right - mounting.getBoundingClientRect().left
+    leaf.style.setProperty('--span', `${room}px`)
+    leaf.style.setProperty('--dx', `${room / 2 - photo.offsetLeft - photo.offsetWidth / 2}px`)
+    leaf.style.setProperty('--grow', String(Math.min(
+      (room - 32) / photo.offsetWidth,
+      (mounting.offsetHeight - 24) / photo.offsetHeight,
+    )))
+    onWiden?.()
+  }
   const resources = [
     ...(engagement.storyHref ? [{ label: 'Read the photo essay', href: engagement.storyHref }] : []),
     { label: engagement.linkLabel ?? 'Read the full event', href: engagement.link },
@@ -239,19 +278,32 @@ function Leaf({
     <div
       className={styles.leaf}
       data-kind={mainKind(engagement)}
+      data-silk={silkOf(engagement)}
       data-stepped={direction && !isLeaving ? '' : undefined}
       data-leaving={isLeaving ? '' : undefined}
+      data-wide={isWide ? '' : undefined}
       aria-hidden={isLeaving || undefined}
       inert={isLeaving}
-      style={{ '--ratio': photoRatio(engagement), '--from': direction ?? 1 } as CSSProperties}
+      style={{ '--ratio': ratio, '--from': direction ?? 1 } as CSSProperties}
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget) onSettled?.()
       }}
     >
-      <div className={styles.mounting}>
-        <MemoirPhoto engagement={engagement} />
+      <div ref={mountingRef} className={styles.mounting} data-widens={canWiden ? '' : undefined}>
+        <MemoirPhoto engagement={engagement} isWide={isWide} onClick={canWiden ? widen : undefined} />
+        {canWiden && (
+          <button
+            type="button"
+            className={styles.widen}
+            aria-pressed={isWide}
+            aria-label="Unroll the photograph"
+            onClick={widen}
+          >
+            {isWide ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
+          </button>
+        )}
       </div>
-      <div className={styles.paper}>
+      <div className={styles.paper} inert={isWide}>
         <p className={styles.date}><time dateTime={engagement.date}>{formatLongDate(engagement.date)}</time></p>
         <h3 id={isLeaving ? undefined : 'memoir-modal-title'}>{keepSeparators(engagement.event)}</h3>
         {engagement.modalCopy && <p className={styles.subtitle}>{engagement.modalCopy.subtitle}</p>}
@@ -292,14 +344,23 @@ function Leaf({
   )
 }
 
-function MemoirPhoto({ engagement }: { engagement: ArchiveEngagement }) {
+function MemoirPhoto({
+  engagement,
+  isWide,
+  onClick,
+}: {
+  engagement: ArchiveEngagement
+  isWide: boolean
+  /** For the mouse; the button beside the photograph does the same. */
+  onClick?: () => void
+}) {
   // The photo is a larger file than the card's thumbnail. Until it has decoded,
   // the thumbnail stands in beneath it and the sharp photo fades up over it.
   const [photoReady, setPhotoReady] = useState(false)
   const [thumbSrc] = useState(() => thumbnailOf(engagement))
 
   return (
-    <div className={styles.photo}>
+    <div className={styles.photo} data-wash="slim" onClick={onClick}>
       {thumbSrc && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={thumbSrc} alt="" aria-hidden="true" className={styles.thumb} />
@@ -311,7 +372,7 @@ function MemoirPhoto({ engagement }: { engagement: ArchiveEngagement }) {
         src={engagement.images[0]}
         alt={engagement.imageAlt ?? engagement.event}
         fill
-        sizes={MEMOIR_MODAL_SIZES}
+        sizes={isWide ? WIDE_SIZES : MEMOIR_MODAL_SIZES}
         loading="eager"
         decoding="sync"
         data-ready={photoReady ? '' : undefined}

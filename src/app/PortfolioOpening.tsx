@@ -195,13 +195,15 @@ export function PortfolioOpening({
         <article className={styles.feature}>
           <figure data-reveal="visual">
             <a href={steppeReportUrl} className={styles.cover} aria-label="Read the report on Echoes of the Steppe">
+              <div data-wash="tall">
               <Image
                 src="/images/timeline/echoes-of-the-steppe-2026.jpg"
                 alt="Lijun introducing a piece of music beside a projection of galloping horses."
                 width={3072}
                 height={4096}
-                sizes="(max-width: 760px) 89vw, (max-width: 1440px) 35vw, 500px"
+                sizes="(max-width: 760px) 98vw, (max-width: 1440px) 39vw, 560px"
               />
+              </div>
               <span aria-hidden="true"><ArrowUpRight size={19} /></span>
             </a>
             <figcaption>Leeds Central Library · <time dateTime="2026-11-12">12 November 2026</time></figcaption>
@@ -240,6 +242,7 @@ export function PortfolioOpening({
               onClick={(event) => carryPhotoAcross(event, event.currentTarget)}
               aria-label="Explore the Culture Unboxed photo essay"
             >
+              <div data-wash="wide">
               <Image
                 src={`${cultureUnboxedImages}/conversation.webp`}
                 alt="Lijun Zhang, microphone in hand, introducing two performers on stage at Culture Unboxed."
@@ -258,6 +261,7 @@ export function PortfolioOpening({
                   sizes="(max-width: 760px) 89vw, (max-width: 1440px) 41vw, 590px"
                 />
               ))}
+              </div>
               <span className={styles.leaves} aria-hidden="true">
                 {[0, ...cultureMoments.map((_, index) => index + 1)].map((view) => (
                   <i key={view} data-current={moment === view ? '' : undefined} />

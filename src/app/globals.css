@@ -12,12 +12,11 @@
   /*
    * Mineral pigments from Chinese painting, muted to sit on paper. Cinnabar is
    * the site's own red. Each kind of work has one (see [data-kind]); the -ink
-   * shades are dark enough for small text, and its scrolls
-   * are mounted on --silk and --silk-deep: straw, lotus root, moon white and celadon.
-   * The deeper silk is woven with its own --damask (clouds for events I led, plum
-   * blossom for performances, bamboo for workshops, and interlocking lozenges, the
-   * sign of people joined together, for community work), and the ends of the roller
-   * (--knob) are ivory, red lacquer, porcelain or jade.
+   * shades are dark enough for small text. A scroll's silk is woven with the --damask of
+   * its kind (clouds for events I led, plum blossom for performances, bamboo for
+   * workshops, and interlocking lozenges, the sign of people joined together, for
+   * community work), and the ends of its roller (--knob) are ivory, red lacquer,
+   * porcelain or jade. The colour of the silk is its own: see [data-silk].
    */
   --cinnabar: #a82c22;
   --azurite: #33688c;
@@ -31,37 +30,93 @@
 [data-kind='performance'] {
   --pigment: var(--cinnabar);
   --pigment-ink: var(--cinnabar);
-  --silk: #e3d5ca;
-  --silk-deep: #9d7468;
-  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cg transform='translate(17 15)'%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(0)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(72)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(144)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(216)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(288)'/%3E%3Ccircle r='1.6'/%3E%3C/g%3E%3Cg transform='translate(38 30)'%3E%3Cg transform='translate(17 15)'%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(0)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(72)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(144)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(216)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(288)'/%3E%3Ccircle r='1.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='60' fill='none' stroke='%23fff' stroke-opacity='.27' stroke-linecap='round'%3E%3Cg transform='translate(17 15)'%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(0)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(72)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(144)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(216)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(288)'/%3E%3Ccircle r='1.6'/%3E%3C/g%3E%3Cg transform='translate(38 30)'%3E%3Cg transform='translate(17 15)'%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(0)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(72)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(144)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(216)'/%3E%3Cpath d='M0-2c-4-3-4-9 0-10 4 1 4 7 0 10' transform='rotate(288)'/%3E%3Ccircle r='1.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   --knob: linear-gradient(180deg, #8f2f24, #5f1a13);
 }
 
 [data-kind='workshop'] {
   --pigment: var(--azurite);
   --pigment-ink: var(--azurite-ink);
-  --silk: #d3dbdc;
-  --silk-deep: #6d8695;
-  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cpath d='M8 27 24 5M15 17c-5-1-9 1-11 5 5 1 9-1 11-5M19 12c-1-5 1-9 5-10 1 4-1 8-5 10M17 15c4 0 8 2 9 7-5 0-8-3-9-7'/%3E%3Cg transform='translate(36 30)'%3E%3Cpath d='M8 27 24 5M15 17c-5-1-9 1-11 5 5 1 9-1 11-5M19 12c-1-5 1-9 5-10 1 4-1 8-5 10M17 15c4 0 8 2 9 7-5 0-8-3-9-7'/%3E%3C/g%3E%3C/svg%3E");
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='60' fill='none' stroke='%23fff' stroke-opacity='.27' stroke-linecap='round'%3E%3Cpath d='M8 27 24 5M15 17c-5-1-9 1-11 5 5 1 9-1 11-5M19 12c-1-5 1-9 5-10 1 4-1 8-5 10M17 15c4 0 8 2 9 7-5 0-8-3-9-7'/%3E%3Cg transform='translate(36 30)'%3E%3Cpath d='M8 27 24 5M15 17c-5-1-9 1-11 5 5 1 9-1 11-5M19 12c-1-5 1-9 5-10 1 4-1 8-5 10M17 15c4 0 8 2 9 7-5 0-8-3-9-7'/%3E%3C/g%3E%3C/svg%3E");
   --knob: linear-gradient(180deg, #e9eceb, #7e97a4);
 }
 
 [data-kind='community'] {
   --pigment: var(--malachite);
   --pigment-ink: var(--malachite-ink);
-  --silk: #d5dccd;
-  --silk-deep: #7a907d;
-  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cpath d='M4 15 14 5l10 10-10 10zM14 15 24 5l10 10-10 10zM10 15l4-4 4 4-4 4zM20 15l4-4 4 4-4 4z'/%3E%3Cg transform='translate(42 30)'%3E%3Cpath d='M4 15 14 5l10 10-10 10zM14 15 24 5l10 10-10 10zM10 15l4-4 4 4-4 4zM20 15l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='60' fill='none' stroke='%23fff' stroke-opacity='.27' stroke-linecap='round'%3E%3Cpath d='M4 15 14 5l10 10-10 10zM14 15 24 5l10 10-10 10zM10 15l4-4 4 4-4 4zM20 15l4-4 4 4-4 4z'/%3E%3Cg transform='translate(42 30)'%3E%3Cpath d='M4 15 14 5l10 10-10 10zM14 15 24 5l10 10-10 10zM10 15l4-4 4 4-4 4zM20 15l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
   --knob: linear-gradient(180deg, #a9c4ae, #4f7a62);
 }
 
 [data-kind='led'] {
   --pigment: var(--gamboge);
   --pigment-ink: var(--gamboge-ink);
-  --silk: #e6dcc6;
-  --silk-deep: #a39271;
-  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='60' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-linecap='round'%3E%3Cpath d='M9 24c-5 0-7-6-2-8 0-5 7-6 9-2 3-6 12-4 12 2 6-1 8 7 2 8zM12 20c-3 0-3-4 0-4 2 0 2 3 .5 3M22 20c-3.5 0-3.5-5 0-5 2.500 0 2.500 3.500.500 3.500M31 24c5 0 8 2 12 1'/%3E%3Cg transform='translate(46 30)'%3E%3Cpath d='M9 24c-5 0-7-6-2-8 0-5 7-6 9-2 3-6 12-4 12 2 6-1 8 7 2 8zM12 20c-3 0-3-4 0-4 2 0 2 3 .5 3M22 20c-3.5 0-3.5-5 0-5 2.500 0 2.500 3.500.500 3.500M31 24c5 0 8 2 12 1'/%3E%3C/g%3E%3C/svg%3E");
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='60' fill='none' stroke='%23fff' stroke-opacity='.27' stroke-linecap='round'%3E%3Cpath d='M9 24c-5 0-7-6-2-8 0-5 7-6 9-2 3-6 12-4 12 2 6-1 8 7 2 8zM12 20c-3 0-3-4 0-4 2 0 2 3 .5 3M22 20c-3.5 0-3.5-5 0-5 2.500 0 2.500 3.500.500 3.500M31 24c5 0 8 2 12 1'/%3E%3Cg transform='translate(46 30)'%3E%3Cpath d='M9 24c-5 0-7-6-2-8 0-5 7-6 9-2 3-6 12-4 12 2 6-1 8 7 2 8zM12 20c-3 0-3-4 0-4 2 0 2 3 .5 3M22 20c-3.5 0-3.5-5 0-5 2.500 0 2.500 3.500.500 3.500M31 24c5 0 8 2 12 1'/%3E%3C/g%3E%3C/svg%3E");
   --knob: linear-gradient(180deg, #efe4c8, #b2975f);
+}
+
+/*
+ * Dyed silks for mounting. --silk-deep is the sky above a picture and the earth
+ * below it, --silk the paler panel round it, and --brocade the narrow strips
+ * between the two, which take their colour from across the wheel.
+ */
+/* Indigo-dyed blue */
+[data-silk='indigo'] { --silk-deep: #43586b; --silk: #dfe2dd; --brocade: #7a3028; }
+/* Sky after rain */
+[data-silk='sky'] { --silk-deep: #87a7b0; --silk: #e7ece8; --brocade: #5b4434; }
+/* Moon white */
+[data-silk='moon'] { --silk-deep: #afc0c5; --silk: #eef0e9; --brocade: #35536a; }
+/* Bean green */
+[data-silk='celadon'] { --silk-deep: #8ea58f; --silk: #e5eadb; --brocade: #5d3f2c; }
+/* Malachite */
+[data-silk='malachite'] { --silk-deep: #4d7a6c; --silk: #dfe7da; --brocade: #7d4b24; }
+/* Autumn gold */
+[data-silk='gold'] { --silk-deep: #a8915a; --silk: #efe7d0; --brocade: #3c4f46; }
+/* Pale straw */
+[data-silk='straw'] { --silk-deep: #cbb482; --silk: #f4edda; --brocade: #7c3a2c; }
+/* Ochre */
+[data-silk='ochre'] { --silk-deep: #a87350; --silk: #f1e3d3; --brocade: #33475a; }
+/* Jujube red */
+[data-silk='jujube'] { --silk-deep: #7c3d37; --silk: #eedfcf; --brocade: #2f4152; }
+/* Lotus root */
+[data-silk='lotus'] { --silk-deep: #b3949a; --silk: #f0e6e2; --brocade: #5b4a63; }
+/* Grape purple */
+[data-silk='grape'] { --silk-deep: #64506a; --silk: #e7dfe4; --brocade: #8a5f2c; }
+
+/* Ribbons of the panel's silk would be lost on the palest skies. */
+:is([data-silk='moon'], [data-silk='straw']) { --ribbon: var(--brocade); }
+
+/*
+ * Photographs are not laid on the page but soaked into it: the mask gives each a
+ * soft, wandering edge, and a coat of the paper's own colour over the picture
+ * takes down its whites, so that a pale wall becomes the paper itself.
+ */
+[data-wash] {
+  position: relative;
+  isolation: isolate;
+  mask: center / 100% 100% no-repeat;
+}
+
+[data-wash]::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: var(--ground, #f4efe7);
+  content: '';
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+[data-wash='tall'] { mask-image: url('./assets/wash-tall.webp'); }
+[data-wash='wide'] { mask-image: url('./assets/wash-wide.webp'); }
+[data-wash='leaf'] { mask-image: url('./assets/wash-leaf.webp'); }
+[data-wash='slim'] { mask-image: url('./assets/wash-slim.webp'); }
+
+/* How far the colour of an arriving photograph has spread through the paper. */
+@property --soak {
+  inherits: false;
+  initial-value: 200%;
+  syntax: '<percentage>';
 }
 
 html {

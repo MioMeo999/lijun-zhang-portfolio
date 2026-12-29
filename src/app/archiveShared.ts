@@ -1,4 +1,5 @@
 import { getImageProps } from 'next/image'
+import { archiveSeals } from '@/data/archiveSeals'
 import type { ArchiveEngagement } from '@/data/portfolioEngagements'
 
 export const formatEngagementDate = (date: string) => {
@@ -37,6 +38,9 @@ export type ArchiveKind = (typeof archiveKinds)[number]['id']
 // whatever else it was first.
 export const mainKind = (item: Filed): ArchiveKind =>
   item.led ? 'led' : item.tags.includes('workshop') ? 'workshop' : item.tags.includes('community') ? 'community' : 'performance'
+
+/** The silk an event's scroll is mounted on. */
+export const silkOf = ({ id }: { id: string }) => archiveSeals[id]?.silk ?? 'straw'
 
 export const describeEngagement = (tags: string[]) => {
   const hasWorkshop = tags.includes('workshop')

@@ -1,0 +1,114 @@
+.landscape {
+  position: absolute;
+  z-index: -1;
+  overflow: clip;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Placed by the moon, whose disc (--d across) lies 564 to 1036 across the painting and 264 to 736 down it. */
+.sky {
+  --d: clamp(210px, 24vw, 410px);
+  position: absolute;
+  top: calc(clamp(118px, 11vw, 196px) - var(--d) * .56);
+  right: calc(8vw - var(--d) * .983);
+  width: calc(var(--d) * 3.178);
+}
+
+.landscape .sky img {
+  position: static;
+  display: block;
+  height: auto;
+}
+
+.sky svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: #38352f;
+}
+
+.landscape img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(190px, 20vw, 400px);
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+.landscape .far {
+  bottom: clamp(8px, 1.4vw, 28px);
+}
+
+/* Nearer hills rise further than those behind them, as they would past a window. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landscape img {
+      animation: rise linear both;
+      animation-range: entry 0% entry 100%;
+      animation-timeline: view();
+    }
+
+    .landscape .far {
+      --below: 26px;
+    }
+
+    .landscape .near {
+      --below: 74px;
+    }
+
+    .sky svg {
+      animation: fly linear both;
+      animation-timeline: view();
+    }
+
+    /* Wings beat as the page is scrolled: a few strokes, never quite together. */
+    .goose :is(.nearWing, .farWing) {
+      animation: beat-near ease-in-out 7 alternate both;
+      animation-timeline: view(block);
+    }
+
+    .goose .farWing {
+      animation-name: beat-far;
+    }
+
+    .goose:nth-child(3n) :is(.nearWing, .farWing) {
+      animation-iteration-count: 9;
+    }
+
+    .goose[data-down] :is(.nearWing, .farWing) {
+      animation-direction: alternate-reverse;
+    }
+  }
+}
+
+@keyframes rise {
+  from { translate: 0 var(--below); }
+}
+
+@keyframes fly {
+  from { translate: 9% -6%; }
+  to { translate: -9% 6%; }
+}
+
+@keyframes beat-near {
+  from { d: path('M-4.5-.6C-4-6-.5-10.5 3-13C7-15.8 11-17.5 15.5-18.2C13.5-14 11-10.5 8.5-7.5C7-5 6-2.5 5 .3Z'); }
+  to { d: path('M-4.5 .8C-3 4.5 .5 7.5 4 9.5C8 11.8 12 12.8 16.5 12.6C14 10 11.5 7.6 9 5.6C7.5 4 6.2 2.2 5 .6Z'); }
+}
+
+@keyframes beat-far {
+  from { d: path('M-5-.7C-6-5.5-5-10-3-13.2C-1-16 1-17.6 3.6-19C3.4-14.5 2.6-10.5 1.6-7C1-4.5 .4-2.5 0-.6Z'); }
+  to { d: path('M-5-.2C-6-2-5.6-4.5-4-6.5C-2.4-8.2-.4-9.2 2-9.8C1.6-7.6 1-5.6 .2-3.8C-.2-2.4-.4-1.2-.4-.4Z'); }
+}
+
+/* On a phone the moon stands over the hills instead, clear of the words. */
+@media (max-width: 800px) {
+  .sky {
+    --d: 138px;
+    top: auto;
+    right: calc(34px - var(--d) * .983);
+    bottom: calc(166px - var(--d) * .771);
+  }
+}

@@ -516,11 +516,15 @@ a.link:focus-visible {
   }
 }
 
+/* The colour runs out before the edge, so the picture is given a little more room. */
 .cover {
   display: block;
-  overflow: hidden;
   position: relative;
-  background: var(--paper-deep);
+  margin: -2% -6% 0;
+}
+
+.cover [data-wash] {
+  overflow: hidden;
 }
 
 .cover:focus-visible > span {
@@ -530,8 +534,8 @@ a.link:focus-visible {
 .cover > span {
   display: grid;
   position: absolute;
-  bottom: 16px;
-  right: 16px;
+  bottom: 9%;
+  right: 9%;
   width: 42px;
   height: 42px;
   place-items: center;
