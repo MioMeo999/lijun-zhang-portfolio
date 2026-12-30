@@ -18,10 +18,11 @@
 
 /* The moon sits further back than the sun, so it moves less. */
 .moon {
-  top: -9%;
+  top: -5%;
   right: 1%;
   width: 66%;
   background: radial-gradient(circle at 42% 36%, #efe6d6, #e2d6c2 62%, #d9ccb6);
+  box-shadow: 0 0 0 7px var(--paper), 0 0 0 8px rgba(166, 125, 57, .38);
   translate: calc(var(--disc-x) * .5) calc(var(--disc-y) * .5);
 }
 
@@ -35,7 +36,8 @@
 
 /* Gold leaf rather than red: a plain red disc would read as another country's flag. */
 .sun {
-  background: radial-gradient(circle at 36% 30%, #dcbd80, #c39c56 58%, #b0873f);
+  background: repeating-linear-gradient(174deg, transparent 0 2px, #fff5bd26 3px, transparent 4px 6px),
+    radial-gradient(circle at 36% 30%, #e3ca90, #c39c56 58%, #b0873f);
 }
 
 .ring {
@@ -47,10 +49,19 @@
 .hills {
   position: absolute;
   z-index: -1;
-  right: -15%;
-  bottom: 5%;
-  left: -19%;
+  right: -17%;
+  bottom: 0;
+  left: max(-53%, 50% - 29vw);
   translate: calc(var(--disc-x) * -.6) 0;
+}
+
+.river {
+  position: absolute;
+  bottom: -2%;
+  left: max(-48%, 50% - 28vw);
+  width: min(62%, 19vw);
+  color: #364f50;
+  pointer-events: none;
 }
 
 /* Azurite and malachite, as in the landscape the last page closes on. */
@@ -63,6 +74,10 @@
 .hills img + img {
   position: absolute;
   inset: 0;
+}
+
+.hills img:first-child {
+  opacity: .74;
 }
 
 /* Signed the way a painting is: its subject, then a name seal. */
@@ -106,6 +121,7 @@
 .photo img {
   object-fit: cover;
   object-position: 50% var(--photo-y, 42%);
+  filter: saturate(.83) sepia(.09);
 }
 
 /* Carries the same scroll drift as the photograph (see useScrollDrift). */
@@ -214,22 +230,51 @@
 }
 
 @media (max-width: 1040px) {
+  .hills {
+    left: -17%;
+  }
+
+  .river {
+    left: -15%;
+    width: 50%;
+  }
+
   .inscription {
-    display: none;
+    right: 92%;
+    top: -2%;
+    scale: .76;
+    transform-origin: top;
   }
 }
 
 @media (max-width: 760px) {
   .hills {
     right: -11%;
-    left: -6%;
+    left: -16%;
+    bottom: -2%;
+  }
+
+  .river {
+    display: none;
+  }
+
+  .inscription {
+    top: 6%;
+    right: 95%;
+    scale: .66;
+  }
+
+  .moon {
+    top: -3%;
+    right: 2%;
+    width: 58%;
   }
 
   .portrait {
     --photo-y: 29%;
     order: 2;
-    width: min(94%, 460px);
-    margin: clamp(28px, 7vw, 42px) auto 0 0;
+    width: min(88%, 460px);
+    margin: clamp(24px, 6vw, 42px) auto 0;
   }
 
   .photo {

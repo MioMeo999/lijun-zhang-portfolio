@@ -363,7 +363,8 @@
     align-self: start;
   }
 
-  .piece:is(::before, ::after) {
+  .piece::before,
+  .piece::after {
     display: none;
   }
 

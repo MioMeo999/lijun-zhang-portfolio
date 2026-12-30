@@ -44,12 +44,20 @@ export function VideoProgramme({ ref, onPlay }: { ref: Ref<VideoProgrammeHandle>
 
   const bringOn = useCallback((index: number) => {
     window.clearTimeout(dwell.current)
+    // The first programme title captions the fixed cover on phones.
+    if (index !== 0 && window.matchMedia('(max-width: 800px)').matches) return
     setStage((last) => (last.now === index
       ? last
       : { now: index, before: last.now, seen: last.seen.includes(index) ? last.seen : [...last.seen, index] }))
   }, [])
 
   useImperativeHandle(ref, () => ({ bringOn }), [bringOn])
+  useEffect(() => {
+    const phone = window.matchMedia('(max-width: 800px)')
+    const reset = () => { if (phone.matches) bringOn(0) }
+    phone.addEventListener('change', reset)
+    return () => phone.removeEventListener('change', reset)
+  }, [bringOn])
   useEffect(() => () => window.clearTimeout(dwell.current), [])
 
   // The new still is drawn over the old one, once it is there to be seen.
@@ -139,12 +147,13 @@ export function VideoProgramme({ ref, onPlay }: { ref: Ref<VideoProgrammeHandle>
             <a
               {...linkTo(video, onPlay)}
               className={styles.piece}
+              tabIndex={0}
               data-on={index === stage.now ? '' : undefined}
-              aria-label={`Watch ${video.title}${video.youtubeOnly ? ' on YouTube (opens in a new tab)' : ''}`}
+              aria-description={video.youtubeOnly ? 'Opens YouTube in a new tab' : undefined}
               aria-haspopup={video.youtubeOnly ? undefined : 'dialog'}
               onFocus={() => bringOn(index)}
               onPointerEnter={(event) => {
-                if (event.pointerType !== 'mouse') return
+                if (event.pointerType !== 'mouse' || window.matchMedia('(max-width: 800px)').matches) return
                 window.clearTimeout(dwell.current)
                 dwell.current = window.setTimeout(() => bringOn(index), DWELL_MS)
               }}

@@ -7,18 +7,11 @@ import { readDurationMs } from './motionUtils'
 // Kept in step with `--step` in page.module.css. One unit for every stagger on
 // the page; the cap stops a long run of items trailing on after the eye has moved.
 const CASCADE_STEP_MS = 70
-const MAX_CASCADE_STEPS = 7
+const MAX_CASCADE_STEPS = 4
 
 // Above this the page is moving too fast to read a transition, so what arrives
 // is simply there. About 2.4 viewports a second on a 1000px-tall screen.
 const FAST_SCROLL_PX_PER_MS = 2.4
-
-// Targets arrive when their top edge is this far (as a share of the viewport)
-// above the bottom edge. The entrance lasts most of a second, during which the
-// page keeps moving; starting it nearer the middle of the screen means it plays
-// where it can be seen rather than at the very edge. (The chapter-wide trigger
-// this replaces started headings between half and three-quarters of the way down.)
-const READING_LINE_INSET = 0.24
 
 // How far through an anchor scroll the destination is released to arrive.
 const LAND_AT_PROGRESS = 0.9
@@ -79,6 +72,8 @@ function useRevealOnArrival(
     const root = siteRef.current
     if (!root) return
 
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (reduced.matches) return
     const items = Array.from(root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR))
     const settleMs = readDurationMs(window.getComputedStyle(root).getPropertyValue('--enter-lg'), 920) + 160
     const timers = new Set<number>()
@@ -152,7 +147,7 @@ function useRevealOnArrival(
 
         show(arriving, isFlungPast())
       },
-      { threshold: 0, rootMargin: `0px 0px -${READING_LINE_INSET * 100}% 0px` },
+      { threshold: 0 },
     )
     items.forEach((element) => observer?.observe(element))
 
@@ -165,7 +160,7 @@ function useRevealOnArrival(
     root.addEventListener('focusin', revealFocused)
 
     flight.current.flush = () => {
-      const readingLine = window.innerHeight * (1 - READING_LINE_INSET)
+      const readingLine = window.innerHeight
       show(
         Array.from(pending).filter((element) => {
           const rect = element.getBoundingClientRect()
@@ -175,7 +170,13 @@ function useRevealOnArrival(
       )
     }
 
+    const showRemaining = () => {
+      if (reduced.matches) show(Array.from(pending), true)
+    }
+    reduced.addEventListener('change', showRemaining)
+
     return () => {
+      reduced.removeEventListener('change', showRemaining)
       window.cancelAnimationFrame(bootFrame)
       timers.forEach((timer) => window.clearTimeout(timer))
       root.removeEventListener('focusin', revealFocused)
@@ -247,12 +248,8 @@ function useAnchorScroll(
         destination.focus({ preventScroll: true })
       }
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        if (event.detail === 0) window.requestAnimationFrame(focusDestination)
-        return
-      }
-
-      if (event.detail === 0) focusDestination()
+      if (event.detail === 0) window.requestAnimationFrame(focusDestination)
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
       event.preventDefault()
       stopScrollAnimation()
@@ -261,7 +258,7 @@ function useAnchorScroll(
       const headerHeight = root.querySelector('header')?.getBoundingClientRect().height ?? 0
       const targetY = Math.max(0, target.getBoundingClientRect().top + startY - headerHeight - 14)
       const distance = targetY - startY
-      const duration = Math.min(960, Math.max(620, 560 + Math.abs(distance) * .08))
+      const duration = Math.min(780, Math.max(300, 300 + Math.abs(distance) * .11))
       const startTime = window.performance.now()
 
       if (window.location.hash !== anchor.hash) {
@@ -306,16 +303,17 @@ function useAnchorScroll(
       }
     }
 
-    root.addEventListener('click', handleInternalNavigation)
+    // Let React handle dialog links before deciding whether to scroll.
+    window.addEventListener('click', handleInternalNavigation)
     window.addEventListener('wheel', handleScrollInterruption, { passive: true })
-    window.addEventListener('touchstart', handleScrollInterruption, { passive: true })
+    window.addEventListener('pointerdown', handleScrollInterruption, { passive: true })
     window.addEventListener('keydown', handleKeyInterruption)
 
     return () => {
       stopScrollAnimation()
-      root.removeEventListener('click', handleInternalNavigation)
+      window.removeEventListener('click', handleInternalNavigation)
       window.removeEventListener('wheel', handleScrollInterruption)
-      window.removeEventListener('touchstart', handleScrollInterruption)
+      window.removeEventListener('pointerdown', handleScrollInterruption)
       window.removeEventListener('keydown', handleKeyInterruption)
     }
   }, [siteRef, flight])
@@ -343,7 +341,7 @@ function useScrollDrift(
     const progressBar = progressRef.current
     if (!root || !progressBar) return
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const driftItems = Array.from(root.querySelectorAll<HTMLElement>('[data-scroll-media]'))
       .map((wrapper) => {
         const image = wrapper.querySelector<HTMLElement>('img')
@@ -383,9 +381,13 @@ function useScrollDrift(
         lastSampleAt = now
       }
 
-      if (!prefersReducedMotion) {
+      if (!reduced.matches) {
         driftItems.forEach((item) => {
           const rect = item.wrapper.getBoundingClientRect()
+          if (rect.bottom < 0 || rect.top > window.innerHeight) {
+            item.target = item.current
+            return
+          }
           const viewportDistance = window.innerHeight + rect.height
           const relativePosition = (rect.top + rect.height / 2 - window.innerHeight / 2) / viewportDistance
           item.target = Math.max(-1, Math.min(1, relativePosition)) * item.strength
@@ -399,13 +401,15 @@ function useScrollDrift(
 
       progressCurrent += (progressTarget - progressCurrent) * (1 - Math.exp(-elapsed / PROGRESS_SMOOTHING_MS))
       if (Math.abs(progressTarget - progressCurrent) > .001) shouldContinue = true
-      progressBar.style.transform = `scaleY(${progressCurrent.toFixed(4)})`
+      progressBar.style.transform = `scaleX(${progressCurrent.toFixed(4)})`
 
-      if (!prefersReducedMotion) {
+      if (!reduced.matches) {
         const driftEase = 1 - Math.exp(-elapsed / DRIFT_SMOOTHING_MS)
         driftItems.forEach((item) => {
+          if (item.target === item.current) return
           item.current += (item.target - item.current) * driftEase
           if (Math.abs(item.target - item.current) > .08) shouldContinue = true
+          else item.current = item.target
           const transform = `translate3d(0, ${item.current.toFixed(2)}px, 0) scale(1.045)`
           item.image.style.transform = transform
           if (item.overlay) item.overlay.style.transform = transform
@@ -420,15 +424,22 @@ function useScrollDrift(
     }
 
     const requestFrame = () => {
+      if (reduced.matches) return
       if (animationFrame === null) animationFrame = window.requestAnimationFrame(frame)
     }
 
+    // Expanding the archive changes the reading progress without a scroll event.
+    const resize = new ResizeObserver(requestFrame)
+    resize.observe(root)
+    reduced.addEventListener('change', requestFrame)
     window.addEventListener('scroll', requestFrame, { passive: true })
     window.addEventListener('resize', requestFrame)
     requestFrame()
 
     return () => {
       if (animationFrame !== null) window.cancelAnimationFrame(animationFrame)
+      resize.disconnect()
+      reduced.removeEventListener('change', requestFrame)
       window.removeEventListener('scroll', requestFrame)
       window.removeEventListener('resize', requestFrame)
       driftItems.forEach((item) => {

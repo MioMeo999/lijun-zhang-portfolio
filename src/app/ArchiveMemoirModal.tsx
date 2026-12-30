@@ -7,11 +7,12 @@ import {
   type TouchEvent,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
 import Image from 'next/image'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, Minimize2, Play, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, Minimize2, Play, X } from 'lucide-react'
 import { archiveSeals } from '@/data/archiveSeals'
 import type { ArchiveEngagement } from '@/data/portfolioEngagements'
 import {
@@ -120,15 +121,30 @@ function MemoirDialog({
   const earlier = items[index + 1]
   const direction = previous && items.indexOf(previous) > index ? -1 : 1
 
+  useLayoutEffect(() => {
+    sheetRef.current?.scrollTo({ top: 0, behavior: 'instant' })
+  }, [engagement])
+
+  // The enlarged image is measured for a particular viewport. Never carry those
+  // dimensions across a rotation, or leave the text inert on a smaller screen.
+  useEffect(() => {
+    if (!wide) return
+    const reset = () => setWide(undefined)
+    window.addEventListener('resize', reset)
+    return () => window.removeEventListener('resize', reset)
+  }, [wide])
+
   // Its neighbours are the likeliest next request.
   useEffect(() => {
-    sheetRef.current?.scrollTo({ top: 0, behavior: 'instant' })
     if (newer) preloadMemoirImage(newer.images[0])
     if (earlier) preloadMemoirImage(earlier.images[0])
   }, [newer, earlier])
 
   const step = (to: ArchiveEngagement | undefined) => {
-    if (to && !isClosing) show(to)
+    if (!to || isClosing) return
+    if (sheetRef.current?.contains(document.activeElement)) sheetRef.current.focus({ preventScroll: true })
+    setWide(undefined)
+    show(to)
   }
 
   const endSwipe = (event: TouchEvent) => {
@@ -177,6 +193,7 @@ function MemoirDialog({
             touchStart.current = touch && { x: touch.clientX, y: touch.clientY }
           }}
           onTouchEnd={endSwipe}
+          onTouchCancel={() => { touchStart.current = null }}
         >
           {previous && settled !== engagement.id && <Leaf key={previous.id} engagement={previous} isLeaving />}
           <Leaf
@@ -247,8 +264,16 @@ function Leaf({
   onSettled?: () => void
 }) {
   const mountingRef = useRef<HTMLDivElement>(null)
+  const resourcesRef = useRef<HTMLUListElement>(null)
   const ratio = photoRatio(engagement)
-  const [canWiden] = useState(() => !isLeaving && ratio > 1.15 && window.matchMedia(WIDE_SCREEN).matches)
+  const [wideScreen, setWideScreen] = useState(() => window.matchMedia(WIDE_SCREEN).matches)
+  const canWiden = !isLeaving && ratio > 1.15 && wideScreen
+  useEffect(() => {
+    const viewport = window.matchMedia(WIDE_SCREEN)
+    const update = () => setWideScreen(viewport.matches)
+    viewport.addEventListener('change', update)
+    return () => viewport.removeEventListener('change', update)
+  }, [])
   const seal = archiveSeals[engagement.id]
 
   // The photograph is measured where it hangs, then carried to the middle and enlarged.
@@ -273,6 +298,18 @@ function Leaf({
     ...(engagement.videoLink ? [{ label: 'Watch the performance', href: engagement.videoLink, isVideo: true }] : []),
     ...(engagement.externalResources ?? []),
   ]
+
+  const jumpToLinks = () => {
+    const list = resourcesRef.current
+    const sheet = list?.closest<HTMLElement>('[role="region"]')
+    if (!list || !sheet) return
+    const offset = list.getBoundingClientRect().top - sheet.getBoundingClientRect().top
+    list.querySelector('a')?.focus({ preventScroll: true })
+    sheet.scrollTo({
+      top: sheet.scrollTop + offset - 14,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  }
 
   return (
     <div
@@ -304,7 +341,13 @@ function Leaf({
         )}
       </div>
       <div className={styles.paper} inert={isWide}>
-        <p className={styles.date}><time dateTime={engagement.date}>{formatLongDate(engagement.date)}</time></p>
+        <div className={styles.date}>
+          <time dateTime={engagement.date}>{formatLongDate(engagement.date)}</time>
+          <button type="button" onClick={jumpToLinks}>
+            {resources.length} {resources.length === 1 ? 'link' : 'links'}
+            <ArrowDown size={14} aria-hidden="true" />
+          </button>
+        </div>
         <h3 id={isLeaving ? undefined : 'memoir-modal-title'}>{keepSeparators(engagement.event)}</h3>
         {engagement.modalCopy && <p className={styles.subtitle}>{engagement.modalCopy.subtitle}</p>}
         <p className={styles.description}>
@@ -315,7 +358,7 @@ function Leaf({
           {engagement.highlight && <div><dt>Of note</dt><dd>{engagement.highlight}</dd></div>}
           <div><dt>Where</dt><dd>{engagement.venue}</dd></div>
         </dl>
-        <ul className={styles.resources}>
+        <ul className={styles.resources} ref={resourcesRef}>
           {resources.map(({ label, href, ...resource }) => {
             const isInternal = href.startsWith('/')
             const Icon = 'isVideo' in resource ? Play : isInternal ? ArrowRight : ArrowUpRight
@@ -323,6 +366,7 @@ function Leaf({
               <li key={href}>
                 <a
                   href={href}
+                  tabIndex={0}
                   target={isInternal ? undefined : '_blank'}
                   rel="noopener noreferrer"
                   aria-label={`${label} for ${engagement.event}${isInternal ? '' : ' (opens in a new tab)'}`}

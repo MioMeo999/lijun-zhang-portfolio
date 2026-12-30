@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { cultureUnboxedImages } from '@/data/cultureUnboxed'
@@ -30,6 +30,12 @@ export function OpeningGallery() {
   const step = useCallback((direction: number) => {
     setIndex(current => (current + direction + moments.length) % moments.length)
   }, [])
+
+  // WebKit doesn't focus a clicked button. Keep arrow keys available after a click.
+  const turn = (event: MouseEvent<HTMLButtonElement>, direction: number) => {
+    event.currentTarget.focus({ preventScroll: true })
+    step(direction)
+  }
 
   useEffect(() => {
     const element = frames.current
@@ -99,10 +105,10 @@ export function OpeningGallery() {
           <span className={styles.counter}>0{index + 1} / 0{moments.length}</span>
           {moments[index].caption}
         </span>
-        <button type="button" onClick={() => step(-1)} aria-label="Previous photograph">
+        <button type="button" onClick={event => turn(event, -1)} aria-label="Previous photograph">
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => step(1)} aria-label="Next photograph">
+        <button type="button" onClick={event => turn(event, 1)} aria-label="Next photograph">
           <ArrowRight size={18} aria-hidden="true" />
         </button>
       </figcaption>

@@ -1,20 +1,21 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowDownRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { readDurationMs } from './motionUtils'
 import { lockPageScroll } from './pageScrollLock'
-import { SurnameSeal } from './SectionSeal'
+import { Seal, SurnameSeal } from './SectionSeal'
 import { useGlidingMark } from './useGlidingMark'
 import styles from './page.module.css'
 
 const navItems = [
-  { href: '#practice', label: 'Selected work' },
-  { href: '#research', label: 'Research' },
-  { href: '#archive', label: 'Archive' },
-  { href: '#videos', label: 'Music' },
-  { href: '#media', label: 'Press' },
+  { href: '#practice', label: 'Selected work', sign: '策划' },
+  { href: '#research', label: 'Research', sign: '研究' },
+  { href: '#archive', label: 'Archive', sign: '纪事' },
+  { href: '#videos', label: 'Music', sign: '听筝' },
+  { href: '#media', label: 'Press', sign: '报道' },
 ]
+const mobileItems = [...navItems, { href: '#contact', label: 'Collaborate', sign: '雅集' }]
 
 /**
  * The header owns the current section and the phone menu. Both change while the
@@ -32,6 +33,7 @@ export function SiteHeader() {
   useGlidingMark(desktopNavRef, 'a', 'a[aria-current]', activeSection)
 
   const menuOpen = menuState === 'open'
+  const menuVisible = menuState !== 'closed'
 
   const closeMenu = useCallback(() => {
     setMenuState((state) => (state === 'open' ? 'closing' : state))
@@ -45,11 +47,18 @@ export function SiteHeader() {
     }
   }
 
-  // Lock the page for as long as the menu is on screen (including its exit), and
-  // let Escape dismiss it.
-  useEffect(() => {
-    if (menuState === 'closed') return
+  // Release the destination before keyboard navigation moves focus there.
+  useLayoutEffect(() => {
+    if (!menuOpen) return
+    const background = document.querySelectorAll<HTMLElement>('main, footer')
+    const available = Array.from(background).filter((element) => !element.inert)
+    available.forEach((element) => { element.inert = true })
+    menuButtonRef.current?.focus({ preventScroll: true })
+    return () => available.forEach((element) => { element.inert = false })
+  }, [menuOpen])
 
+  useEffect(() => {
+    if (!menuVisible) return
     const unlock = lockPageScroll()
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -66,7 +75,7 @@ export function SiteHeader() {
       desktop.removeEventListener('change', closeMenu)
       window.removeEventListener('keydown', closeOnEscape)
     }
-  }, [closeMenu, menuState])
+  }, [closeMenu, menuVisible])
 
   // The menu is removed once its exit has played (or at once for reduced motion).
   useEffect(() => {
@@ -107,21 +116,29 @@ export function SiteHeader() {
       setActiveSection(current?.section.id ?? '')
     }
 
-    const navigationObserver = new IntersectionObserver(
-      updateActiveSection,
-      { threshold: [0, 0.15, 0.35], rootMargin: '-28% 0px -56% 0px' },
-    )
-
-    navigableSections.forEach((section) => navigationObserver.observe(section))
-    updateActiveSection()
-
-    return () => navigationObserver.disconnect()
+    // A thin band at the reading line also works for chapters several screens tall.
+    let observer: IntersectionObserver
+    const observe = () => {
+      observer?.disconnect()
+      const top = Math.round(window.innerHeight * .36)
+      observer = new IntersectionObserver(updateActiveSection, {
+        rootMargin: `-${top}px 0px -${window.innerHeight - top - 1}px 0px`,
+      })
+      navigableSections.forEach((section) => observer.observe(section))
+      updateActiveSection()
+    }
+    observe()
+    window.addEventListener('resize', observe)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', observe)
+    }
   }, [])
 
   return (
     <header className={styles.header}>
-      <a href="#home" className={styles.skipLink}>Skip to content</a>
-      <a href="#home" className={styles.identity} aria-label="Lijun Zhang, home">
+      <a href="#home" className={styles.skipLink} tabIndex={menuVisible ? -1 : 0}>Skip to content</a>
+      <a href="#home" className={styles.identity} onClick={closeMenu}>
         <SurnameSeal />
         <strong>LIJUN ZHANG</strong>
       </a>
@@ -130,6 +147,7 @@ export function SiteHeader() {
         {navItems.map((item) => (
           <a
             href={item.href}
+            tabIndex={0}
             className={activeSection === item.href.slice(1) ? styles.navActive : undefined}
             aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}
             key={item.href}
@@ -141,6 +159,7 @@ export function SiteHeader() {
 
       <a
         href="#contact"
+        tabIndex={0}
         className={styles.headerCta}
         aria-current={activeSection === 'contact' ? 'location' : undefined}
       >
@@ -153,7 +172,7 @@ export function SiteHeader() {
         className={styles.menuButton}
         onClick={toggleMenu}
         aria-expanded={menuOpen}
-        aria-controls="mobile-navigation"
+        aria-controls={menuVisible ? 'mobile-navigation' : undefined}
         aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
       >
         {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -165,16 +184,21 @@ export function SiteHeader() {
           ref={mobileNavRef}
           className={`${styles.mobileNav} ${menuState === 'closing' ? styles.mobileNavClosing : ''}`}
           aria-label="Mobile navigation"
+          inert={!menuOpen}
         >
-          {[...navItems, { href: '#contact', label: 'Collaborate' }].map((item) => (
+          {/* Keep menu links in the Tab sequence even when WebKit skips ordinary links. */}
+          {mobileItems.map((item) => (
             <a
               href={item.href}
+              tabIndex={0}
               className={activeSection === item.href.slice(1) ? styles.navActive : undefined}
               aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}
               key={item.href}
               onClick={closeMenu}
             >
+              <Seal sign={item.sign} />
               {item.label}
+              <ArrowDownRight size={18} aria-hidden="true" />
             </a>
           ))}
         </nav>

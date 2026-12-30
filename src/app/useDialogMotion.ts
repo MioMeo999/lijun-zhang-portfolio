@@ -97,6 +97,7 @@ export function useDialogMotion<T>() {
 
       const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         (element) =>
+          !element.closest('[inert]') &&
           element.tabIndex >= 0 &&
           (element.offsetParent !== null || element === document.activeElement),
       )

@@ -13,7 +13,6 @@ import {
   mainKind,
   openingSentence,
   photoPosition,
-  preloadPhoto,
   silkOf,
 } from './archiveShared'
 import bridge from './assets/bridge.webp'
@@ -23,6 +22,7 @@ import { isOctave, STAGES, type StageSize, STRING_COUNT } from './guzheng'
 import { EventSeal } from './SectionSeal'
 import { stringAt } from './stringMotion'
 import styles from './ArchiveStrings.module.css'
+import page from './page.module.css'
 
 export type ArchiveFilter = ArchiveKind | 'all'
 
@@ -39,13 +39,15 @@ const LEAF_SIZES = '(max-width: 800px) 92vw, 42vw'
 const NARROW = '(max-width: 600px)'
 const MEDIUM = '(max-width: 1050px)'
 
+function watchStage(update: () => void) {
+  const queries = [NARROW, MEDIUM].map((query) => window.matchMedia(query))
+  queries.forEach((query) => query.addEventListener('change', update))
+  return () => queries.forEach((query) => query.removeEventListener('change', update))
+}
+
 function useStage() {
   const size = useSyncExternalStore<StageSize>(
-    (update) => {
-      const queries = [NARROW, MEDIUM].map((query) => window.matchMedia(query))
-      queries.forEach((query) => query.addEventListener('change', update))
-      return () => queries.forEach((query) => query.removeEventListener('change', update))
-    },
+    watchStage,
     () => (window.matchMedia(NARROW).matches ? 'narrow' : window.matchMedia(MEDIUM).matches ? 'medium' : 'wide'),
     () => 'wide',
   )
@@ -73,12 +75,14 @@ function openingString(strung: ArchiveEngagement[], filter: ArchiveFilter, onWal
  * and its two arrows do the same job for everyone.
  */
 export function ArchiveStrings({
+  indexView,
   items,
   onWall,
   filter,
   onFilter,
   onOpen,
 }: {
+  indexView: boolean
   /** Newest first, as the scrolls are. */
   items: ArchiveEngagement[]
   /** How many of them the wall shows before it is expanded. */
@@ -107,10 +111,9 @@ export function ArchiveStrings({
   const hold = (index: number, wait = 0) => {
     setHeld(index)
     window.clearTimeout(dwell.current)
-    dwell.current = window.setTimeout(
-      () => setLeaf((now) => (now.index === index ? now : { index, previous: now.index })),
-      wait,
-    )
+    const turn = () => setLeaf((now) => (now.index === index ? now : { index, previous: now.index }))
+    if (wait) dwell.current = window.setTimeout(turn, wait)
+    else turn()
   }
   useEffect(() => () => window.clearTimeout(dwell.current), [])
 
@@ -177,9 +180,11 @@ export function ArchiveStrings({
   const choose = (next: ArchiveFilter) => {
     const chosen = archiveKinds.find(({ id }) => id === next)
     let place = 0
-    strung.forEach((item, index) => {
-      if (!chosen || chosen.holds(item)) pluck(index, 5, .42, place++ * GLISSANDO_STEP_MS)
-    })
+    if (!indexView) {
+      strung.forEach((item, index) => {
+        if (!chosen || chosen.holds(item)) pluck(index, 5, .42, place++ * GLISSANDO_STEP_MS)
+      })
+    }
     hold(openingString(strung, next, onWall))
     onFilter(next)
   }
@@ -202,9 +207,19 @@ export function ArchiveStrings({
     return { x: (pointer.clientX - board.left) * scale, y: (pointer.clientY - board.top) * scale }
   }
 
-  const nearest = (distance: (index: number) => number) => (
-    strung.reduce((best, _, index) => (distance(index) < distance(best) ? index : best), 0)
-  )
+  const nearest = (distance: (index: number) => number) => {
+    let best = held
+    let closest = Infinity
+    strung.forEach((item, index) => {
+      if (kind && !kind.holds(item)) return
+      const gap = distance(index)
+      if (gap < closest) {
+        best = index
+        closest = gap
+      }
+    })
+    return best
+  }
 
   const bendAt = (index: number, x: number) => {
     const { top, end } = stage.strings[index]
@@ -226,6 +241,7 @@ export function ArchiveStrings({
     if (Math.abs(stage.heightAt(close, to.x) - to.y) < 14 && close !== held) hold(close, DWELL_MS)
     if (!from) return
     strung.forEach((_, index) => {
+      if (kind && !kind.holds(strung[index])) return
       if ((from.y < stage.heightAt(index, from.x)) === (to.y < stage.heightAt(index, to.x))) return
       strike(index, Math.min(6.5, 3.5 + Math.abs(to.y - from.y) * .06), to.x)
     })
@@ -242,9 +258,9 @@ export function ArchiveStrings({
   const [newer, earlier] = [neighbour(-1), neighbour(1)]
 
   return (
-    <div className={styles.instrument}>
+    <div className={styles.instrument} data-index={indexView ? '' : undefined}>
       <div className={styles.top}>
-        <div className={styles.keys} role="group" aria-label="Sort the archive by kind of work" data-reveal="copy">
+        <div className={styles.keys} role="group" aria-label="Filter events by kind of work">
           <button type="button" aria-pressed={filter === 'all'} onClick={() => choose('all')}>
             All events <small>{items.length}</small>
           </button>
@@ -271,7 +287,6 @@ export function ArchiveStrings({
         <div
           ref={boardRef}
           className={styles.board}
-          onPointerEnter={() => strung.forEach((item) => preloadPhoto(item.images[0], LEAF_SIZES))}
           onPointerDown={(pointer) => {
             pointerType.current = pointer.pointerType
             last.current = locate(pointer)
@@ -279,6 +294,7 @@ export function ArchiveStrings({
           }}
           onPointerMove={move}
           onPointerLeave={() => { last.current = null }}
+          onPointerCancel={() => { last.current = null }}
           onClick={() => {
             // On a touch screen a tap plays the string and turns to its leaf, which opens it.
             if (pointerType.current === 'mouse') onOpen(strung[held], openRef.current)
@@ -352,6 +368,7 @@ export function ArchiveStrings({
           ))}
         </button>
         <div className={styles.text}>
+          <div className={page.srOnly} role="status">{event.event}, {formatLongDate(event.date)}</div>
           <div key={event.id} className={styles.story}>
             <p className={styles.date}><time dateTime={event.date}>{formatLongDate(event.date)}</time></p>
             <h3>{keepSeparators(event.event)}</h3>
@@ -367,7 +384,7 @@ export function ArchiveStrings({
               type="button"
               className={styles.open}
               aria-haspopup="dialog"
-              aria-label={`Open details for ${event.event}`}
+              aria-label={`See this event, ${event.event}`}
               onClick={(click) => onOpen(event, click.currentTarget)}
             >
               See this event

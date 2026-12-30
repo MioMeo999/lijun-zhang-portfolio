@@ -35,7 +35,7 @@ type Vibration = { at: number; swing: number; bend: number }
 
 /**
  * The opening portrait. The strings in the photograph answer the pointer: crossing
- * one sets it vibrating, and the red sun behind sends out a single ring.
+ * one sets it vibrating, and the gold sun behind sends out a single ring.
  *
  * The scene also breathes: the picture swells by about one per cent, the moon
  * answers it and the hills drift. That is all CSS, on layers of its own, and it
@@ -51,7 +51,8 @@ export function HeroPortrait() {
     const plane = planeRef.current
     const ring = ringRef.current
     if (!root || !plane || !ring) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (reduced.matches) return
 
     const groups = Array.from(plane.querySelectorAll('g'))
     const vibrations = new Map<number, Vibration>()
@@ -83,11 +84,13 @@ export function HeroPortrait() {
     }
 
     const pluck = (index: number, swing: number, bend: number) => {
+      if (reduced.matches) return
       vibrations.set(index, { at: window.performance.now(), swing, bend: Math.min(.75, Math.max(.25, bend)) })
       if (!frame) frame = window.requestAnimationFrame(draw)
     }
 
     const sound = () => {
+      if (reduced.matches) return
       const now = window.performance.now()
       if (now - lastRing < RING_GAP_MS) return
       lastRing = now
@@ -111,6 +114,7 @@ export function HeroPortrait() {
     }
 
     const move = (event: PointerEvent) => {
+      if (reduced.matches) return
       const point = toPhoto(event)
       const from = last
       last = point
@@ -190,19 +194,29 @@ export function HeroPortrait() {
   }, [])
 
   return (
-    <div ref={rootRef} className={styles.portrait} data-scroll-media data-scroll-strength="8">
+    <div ref={rootRef} className={styles.portrait}>
       <span className={styles.moon} aria-hidden="true" />
       <span className={styles.sun} aria-hidden="true" />
       <span ref={ringRef} className={styles.ring} aria-hidden="true" />
       <div className={styles.hills} aria-hidden="true">
-        <Image src={heroFar} alt="" sizes="(max-width: 760px) 110vw, 700px" loading="eager" />
-        <Image src={heroNear} alt="" sizes="(max-width: 760px) 110vw, 700px" loading="eager" />
+        <Image src={heroFar} alt="" sizes="(max-width: 760px) 124vw, 820px" loading="eager" />
+        <Image src={heroNear} alt="" sizes="(max-width: 760px) 124vw, 820px" loading="eager" />
       </div>
+      <svg className={styles.river} viewBox="0 0 330 108" aria-hidden="true" fill="currentColor">
+        {/* A punt, a pole and their broken reflections in the foreground. */}
+        <g stroke="currentColor" strokeLinecap="round" fill="none">
+          <path d="M3 74q32-1 62 0m-26 3h51m40 0h23m-97 5q51 1 105-1m-26 5h48m-91 4h36m85-16h99M155 68l72-1m7 3h25" opacity=".42" strokeWidth=".8" />
+          <path d="M92 74h41m-30 3h21m-6 3h-10m-36-1h17" opacity=".7" />
+        </g>
+        <path d="M67 62q30 8 87 3l-11 6q-32 3-63-1zM110 64l-2-5 1-8 5-5 4 1-2 8 4 9-4 1-4-6-1 6z" />
+        <path d="M116 51l8 1 3-3 1 1-3 5-10-1zM111 43l6-4 6 5zM115 44h5q-1 6-5 2zM122 42l1-1 20 39z" />
+        <path d="M78 63q1-10 8-10h9q6 0 7 12l-20-1z" opacity=".7" />
+      </svg>
       <p className={styles.inscription} aria-hidden="true">
         <span lang="zh-Hans">古筝</span>
         <NameSeal className={styles.signature} />
       </p>
-      <div className={styles.photo}>
+      <div className={styles.photo} data-scroll-media data-scroll-strength="8">
         <Image
           src="/images/about-portrait.jpg"
           alt="Lijun Zhang in red, playing the guzheng."

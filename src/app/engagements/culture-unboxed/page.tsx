@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { archiveSeals } from '@/data/archiveSeals'
 import { cultureUnboxed, cultureUnboxedImages } from '@/data/cultureUnboxed'
+import { EventSeal, SurnameSeal } from '../../SectionSeal'
 import { OpeningGallery } from './OpeningGallery'
 import styles from './story.module.css'
 
@@ -99,7 +101,7 @@ export default function CultureUnboxedPage() {
     <div className={styles.story}>
       <header className={styles.header}>
         <nav aria-label="Portfolio">
-          <Link href="/" className={styles.name}>Lijun Zhang</Link>
+          <Link href="/" className={styles.name}><SurnameSeal /> Lijun Zhang</Link>
           <a href="/#archive" className={styles.back}>
             <ArrowLeft size={15} aria-hidden="true" /> Activity Archive
           </a>
@@ -110,7 +112,7 @@ export default function CultureUnboxedPage() {
         <article>
           <div className={styles.intro}>
             <header>
-              <p className={styles.kicker}><time dateTime={cultureUnboxed.date}>12 December 2026</time> · Leeds</p>
+              <p className={styles.kicker}><EventSeal id={cultureUnboxed.id} /> <time dateTime={cultureUnboxed.date}>12 December 2026</time> · Leeds</p>
               <h1>Culture <em>Unboxed</em></h1>
               <p className={styles.subtitle}>A Community Cultural Celebration</p>
             </header>
@@ -169,6 +171,10 @@ export default function CultureUnboxedPage() {
 
           <section className={styles.record} aria-labelledby="record">
             <div className={styles.prose}>
+              <div className={styles.imprint}>
+                <EventSeal id={cultureUnboxed.id} />
+                <span>The seal reads <em>“{archiveSeals[cultureUnboxed.id].meaning}”</em></span>
+              </div>
               <h2 id="record">The original invitation</h2>
               <p>
                 Culture Unboxed was a free, resident-led celebration at Woodhouse Community Centre,

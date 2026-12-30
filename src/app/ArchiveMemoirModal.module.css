@@ -64,11 +64,14 @@
   position: relative;
   z-index: 1;
   display: grid;
+  /* Let the leaf grow with its copy so the sticky mounting spans the full scroll. */
+  grid-template-rows: max-content;
   height: var(--h);
   overflow: hidden auto;
   background: var(--silk-deep);
   clip-path: inset(0);
   overscroll-behavior: contain;
+  scroll-padding-block: 20px;
   scrollbar-color: rgba(255, 250, 240, .62) transparent;
   scrollbar-width: thin;
   transition: clip-path var(--dialog-enter) var(--roll);
@@ -132,7 +135,8 @@
 .leaf {
   display: grid;
   min-width: 0;
-  min-height: 100%;
+  min-height: var(--h);
+  height: max-content;
   grid-area: 1 / 1;
   grid-template-columns: auto minmax(0, 1fr);
   background-color: var(--silk-deep);
@@ -253,8 +257,38 @@
 }
 
 .date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   color: #665d52;
   font: 400 .875rem/1.4 var(--font-body), Arial, sans-serif;
+}
+
+.date button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin-block: -12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pigment-ink);
+  cursor: pointer;
+  font: 500 .6875rem/1.4 var(--font-sans), Arial, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.date button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.date button:focus-visible {
+  outline: 2px solid currentColor;
 }
 
 .paper h3 {
@@ -712,12 +746,37 @@
   }
 }
 
-/* A phone on its side: the photograph and the words share what height there is. */
 /* On a low screen the rollers reach the height of the close button, so they stop short of it. */
 @media (min-width: 801px) and (max-width: 1424px) and (max-height: 860px) {
   .scroll,
   .steps {
     width: calc(100% - 172px);
+  }
+}
+
+/* Leave a full measure for the text when both rollers are visible on a tablet. */
+@media (min-width: 801px) and (max-width: 1120px) {
+  .mounting {
+    margin-left: 28px;
+    padding-inline: 14px;
+  }
+
+  .photo {
+    width: min((var(--h) - 64px) * var(--ratio), 30vw);
+  }
+
+  .paper {
+    margin-right: 20px;
+    padding: 26px clamp(20px, 2.5vw, 28px);
+  }
+
+  .facts div {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .paper .resources li:first-child a {
+    padding: 10px 14px;
   }
 }
 

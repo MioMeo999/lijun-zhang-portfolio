@@ -2,7 +2,7 @@
 
 import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Columns3, List } from 'lucide-react'
 import { type ArchiveEngagement, engagementArchive } from '@/data/portfolioEngagements'
 import { ArchiveMemoirModal, type ArchiveMemoirModalHandle } from './ArchiveMemoirModal'
 import { type ArchiveFilter, ArchiveStrings } from './ArchiveStrings'
@@ -28,6 +28,8 @@ const items = [...engagementArchive].sort(
 // An even count keeps the two-column phone grid square at the bottom, and ten
 // cards close the last row of the twelve-column desktop grid.
 const PREVIEW_COUNT = 10
+const years = [...new Set(items.map((item) => item.date.slice(0, 4)))]
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const dateRange = [items[items.length - 1], items[0]]
@@ -91,7 +93,9 @@ function unroll(card: HTMLElement, delay: number) {
 export function ArchiveSection() {
   const [filter, setFilter] = useState<ArchiveFilter>('all')
   const [expanded, setExpanded] = useState(false)
+  const [indexView, setIndexView] = useState(false)
   const gridRef = useRef<HTMLDivElement>(null)
+  const controlsRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const modalRef = useRef<ArchiveMemoirModalHandle>(null)
   const rehang = useRef(false)
@@ -104,7 +108,8 @@ export function ArchiveSection() {
   /** Gives every card as many grid rows as it is tall, so the columns interlock. */
   const balanceRows = useCallback(() => {
     const grid = gridRef.current
-    if (!grid) return
+    if (!grid || grid.hidden) return
+    if (!grid.hasAttribute('data-balanced')) grid.setAttribute('data-balanced', '')
     const { gridAutoRows, rowGap } = window.getComputedStyle(grid)
     const row = Number.parseFloat(gridAutoRows)
     const gap = Number.parseFloat(rowGap)
@@ -119,7 +124,7 @@ export function ArchiveSection() {
 
   useEffect(() => {
     const grid = gridRef.current
-    if (!grid) return
+    if (!grid || indexView) return
     let frame = 0
     const schedule = () => {
       window.cancelAnimationFrame(frame)
@@ -132,11 +137,12 @@ export function ArchiveSection() {
       window.cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [balanceRows])
+  }, [balanceRows, indexView, filter, expanded])
 
   // Before the browser paints a new selection: settle the layout, then let the
   // scrolls on screen down from their rods, one after another.
   useLayoutEffect(() => {
+    if (indexView) return
     balanceRows()
     if (!rehang.current) return
     rehang.current = false
@@ -151,12 +157,19 @@ export function ArchiveSection() {
       .filter((card) => !card.hidden && card.getBoundingClientRect().top < window.innerHeight)
       .slice(0, 12)
       .forEach((card, index) => unroll(card, index * 55))
-  }, [filter, expanded, balanceRows])
+  }, [filter, expanded, indexView, balanceRows])
 
   const choose = useCallback((next: ArchiveFilter) => {
+    if (next === filter) return
     rehang.current = true
     setFilter(next)
-  }, [])
+  }, [filter])
+
+  const returnToControls = () => {
+    const controls = controlsRef.current
+    controls?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({ preventScroll: true })
+    controls?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
 
   const toggle = (byKeyboard: boolean) => {
     setExpanded(!expanded)
@@ -164,8 +177,10 @@ export function ArchiveSection() {
       if (expanded) {
         // Closing from the far end would leave the reader stranded further down the page.
         toggleRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
-      } else if (byKeyboard) {
-        gridRef.current?.children[PREVIEW_COUNT]?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })
+      } else {
+        const first = gridRef.current?.children[PREVIEW_COUNT]?.querySelector<HTMLElement>('a, button')
+        if (byKeyboard) first?.focus({ preventScroll: true })
+        first?.scrollIntoView({ block: 'start', behavior: 'instant' })
       }
     })
   }
@@ -185,25 +200,79 @@ export function ArchiveSection() {
         </p>
       </div>
 
+      <div className={styles.browse} ref={controlsRef}>
+        <span>{dateRange}</span>
+        <div role="group" aria-label="Archive view">
+          <button type="button" aria-pressed={!indexView} onClick={() => setIndexView(false)}>
+            <Columns3 size={16} aria-hidden="true" /> Scrolls
+          </button>
+          <button type="button" aria-pressed={indexView} onClick={() => setIndexView(true)}>
+            <List size={17} aria-hidden="true" /> Index
+          </button>
+        </div>
+      </div>
       <ArchiveStrings
+        indexView={indexView}
         items={items}
         onWall={PREVIEW_COUNT}
         filter={filter}
         onFilter={choose}
         onOpen={(item, trigger) => modalRef.current?.open(item, trigger)}
       />
-      <p className={styles.srOnly} role="status">
-        {kind ? `Showing ${sorted.length} events: ${kind.name}` : ''}
+      <p className={page.srOnly} role="status">
+        {indexView ? 'Index' : 'Scrolls'} · {kind?.name ?? 'All events'} · {kind || indexView || expanded ? sorted.length : Math.min(items.length, PREVIEW_COUNT)} shown
       </p>
+
+      {indexView && (
+        <div className={styles.index}>
+          {years.map((year) => {
+            const entries = sorted.filter((item) => item.date.startsWith(year))
+            if (!entries.length) return null
+            return (
+              <section key={year} className={styles.year} aria-labelledby={`year-${year}`}>
+                <h3 id={`year-${year}`}>{year}</h3>
+                <ol>
+                  {entries.map((item) => {
+                    const details = (
+                      <>
+                        <time dateTime={item.date}>{dayMonth.format(new Date(item.date))}</time>
+                        <EventSeal id={item.id} />
+                        <span>
+                          <strong>{keepSeparators(item.event)}</strong>
+                          <small>{item.venue}</small>
+                        </span>
+                        <span className={styles.indexRole}>{engagementRole(item)}</span>
+                        <ArrowRight size={18} aria-hidden="true" />
+                      </>
+                    )
+                    return (
+                      <li key={item.id} data-kind={mainKind(item)}>
+                        {item.storyHref ? (
+                          <a href={item.storyHref} tabIndex={0}>{details}</a>
+                        ) : (
+                          <button type="button" aria-haspopup="dialog" onClick={(event) => modalRef.current?.open(item, event.currentTarget)}>
+                            {details}
+                          </button>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ol>
+              </section>
+            )
+          })}
+        </div>
+      )}
 
       <div
         ref={gridRef}
+        hidden={indexView}
         className={styles.wall}
         data-sorted={kind ? '' : undefined}
         aria-label="Activity archive, newest to oldest"
         role="group"
       >
-        {items.map((item, index) => (
+        {items.map((item, index) => (index < PREVIEW_COUNT || (!indexView && isShown(item, index))) && (
           <ArchiveCard
             key={item.id}
             item={item}
@@ -217,8 +286,12 @@ export function ArchiveSection() {
       <div className={styles.foot}>
         <p>{kind ? `${sorted.length} of ${items.length} events` : `${items.length} events · ${dateRange}`}</p>
         {kind ? (
-          <button type="button" className={styles.toggle} onClick={() => choose('all')}>
+          <button type="button" className={styles.toggle} onClick={() => { choose('all'); returnToControls() }}>
             Back to all events
+          </button>
+        ) : indexView ? (
+          <button type="button" className={styles.toggle} onClick={returnToControls}>
+            Back to archive filters ↑
           </button>
         ) : (
           <button
@@ -258,33 +331,33 @@ function ArchiveCard({
       <span className={styles.mount} data-mount>
         <span className={styles.ribbons} aria-hidden="true"><i /><i /></span>
         <span className={styles.panel}>
-        <span className={styles.photo} data-photo>
-          <Image
-            src={item.images[0]}
-            alt={item.imageAlt ?? item.event}
-            fill
-            sizes="(max-width: 560px) 84vw, (max-width: 1050px) 40vw, 30vw"
-            loading="lazy"
-            style={{ objectPosition: photoPosition(item) }}
-          />
-        </span>
-        <span className={styles.colophon}>
-          <span className={styles.meta}>
-            <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
-            <span className={styles.number} aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
-              {!item.storyHref && <ArrowUpRight size={14} />}
-            </span>
+          <span className={styles.photo} data-photo>
+            <Image
+              src={item.images[0]}
+              alt={item.imageAlt ?? item.event}
+              fill
+              sizes={`(max-width: 359px) 90vw, (max-width: 800px) ${phoneWideIds.has(item.id) ? 90 : 43}vw, (max-width: 1050px) 28vw, (min-width: 1823px) 540px, ${cols === 5 ? 37 : 29}vw`}
+              loading="lazy"
+              style={{ objectPosition: photoPosition(item) }}
+            />
           </span>
-          <strong>{keepSeparators(item.event)}</strong>
-          <span className={styles.role}>{keepSeparators(engagementRole(item))}</span>
-          {item.highlight && <em className={styles.highlight}>{item.highlight}</em>}
-          <span className={styles.venue}>{item.venue}</span>
-          {item.storyHref && (
-            <span className={styles.story}>Read the story <ArrowUpRight size={13} aria-hidden="true" /></span>
-          )}
-          <EventSeal id={item.id} className={styles.seal} />
-        </span>
+          <span className={styles.colophon}>
+            <span className={styles.meta}>
+              <time dateTime={item.date}>{formatEngagementDate(item.date)}</time>
+              <span className={styles.number} aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+                {!item.storyHref && <ArrowUpRight size={14} />}
+              </span>
+            </span>
+            <strong>{keepSeparators(item.event)}</strong>
+            <span className={styles.role}>{keepSeparators(engagementRole(item))}</span>
+            {item.highlight && <em className={styles.highlight}>{item.highlight}</em>}
+            <span className={styles.venue}>{item.venue}</span>
+            {item.storyHref && (
+              <span className={styles.story}>Read the story <ArrowUpRight size={13} aria-hidden="true" /></span>
+            )}
+            <EventSeal id={item.id} className={styles.seal} />
+          </span>
         </span>
       </span>
       <span className={styles.descent} aria-hidden="true" data-roller><i /></span>
@@ -299,7 +372,7 @@ function ArchiveCard({
       data-silk={silkOf(item)}
       data-moon={moonViews.has(index) ? '' : undefined}
       data-phone-wide={phoneWideIds.has(item.id) ? '' : undefined}
-      data-reveal="visual"
+      data-reveal={index < PREVIEW_COUNT ? 'visual' : undefined}
       hidden={hidden}
       style={{ '--cols': cols, '--ratio': ratio } as CSSProperties}
       onPointerEnter={warmPhoto}
@@ -313,8 +386,8 @@ function ArchiveCard({
       {item.storyHref ? (
         <a
           href={item.storyHref}
+          tabIndex={0}
           className={styles.entry}
-          aria-label={`Read the story of ${item.event}`}
           onClick={(event) => carryPhotoAcross(event, event.currentTarget.querySelector('[data-photo]'))}
         >
           {contents}
@@ -323,7 +396,6 @@ function ArchiveCard({
         <button
           type="button"
           className={styles.entry}
-          aria-label={`Open details for ${item.event}`}
           aria-haspopup="dialog"
           onClick={(event) => onOpen(event.currentTarget)}
         >

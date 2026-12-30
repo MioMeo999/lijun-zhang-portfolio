@@ -133,6 +133,7 @@ export function PressSection({
               role="tabpanel"
               id={`press-${item.id}`}
               aria-labelledby={`press-tab-${item.id}`}
+              inert={index !== active}
               data-active={index === active ? '' : undefined}
               data-previous={index === previous ? '' : undefined}
             >
@@ -151,7 +152,6 @@ export function PressSection({
           <button
             type="button"
             className={styles.next}
-            aria-label={`Turn to ${pressItems[following].name}`}
             onClick={() => turnTo(following)}
           >
             <small>Next</small> {pressItems[following].name} <ArrowRight size={15} aria-hidden="true" />
@@ -204,7 +204,7 @@ function PressPicture({
             { title: `${item.name} · Coverage clip`, src: item.videoUrl, poster: item.image.src },
             event.currentTarget,
           )}
-          aria-label={`Play the ${item.name} clip`}
+          aria-label={`Play the clip from ${item.name}`}
           data-still
         >
           {picture}

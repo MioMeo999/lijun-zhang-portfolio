@@ -118,13 +118,9 @@ function Roles({ roles }: { roles: { name: string; part: Part }[] }) {
   )
 }
 
-export function PortfolioOpening({
-  onListen,
-}: {
-  /** Plays the first performance video on the page. */
-  onListen: (event: MouseEvent<HTMLAnchorElement>) => void
-}) {
-  // 0 is the cover itself; the rest are cultureMoments.
+// Keep pointer updates inside the photograph. Touch-only visits never need its extra images.
+function CultureCover() {
+  const [preview, setPreview] = useState(false)
   const [moment, setMoment] = useState(0)
   const leafThrough = (event: PointerEvent<HTMLAnchorElement>) => {
     if (event.pointerType !== 'mouse') return
@@ -132,6 +128,59 @@ export function PortfolioOpening({
     const views = cultureMoments.length + 1
     setMoment(Math.min(views - 1, Math.max(0, Math.floor(((event.clientX - left) / width) * views))))
   }
+
+  return (
+    <figure data-reveal="visual">
+      <a
+        href={cultureUnboxed.storyHref}
+        className={`${styles.cover} ${styles.moments}`}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') setPreview(true) }}
+        onPointerMove={leafThrough}
+        onPointerLeave={() => setMoment(0)}
+        onClick={(event) => carryPhotoAcross(event, event.currentTarget)}
+        aria-label="Explore the Culture Unboxed photo essay"
+      >
+        <div data-wash="wide">
+          <Image
+            src={`${cultureUnboxedImages}/conversation.webp`}
+            alt="Lijun Zhang, microphone in hand, introducing two performers on stage at Culture Unboxed."
+            width={1440}
+            height={1080}
+            sizes="(max-width: 760px) 89vw, (max-width: 1440px) 41vw, 590px"
+          />
+          {preview && cultureMoments.map((photo, index) => (
+            <Image
+              key={photo.file}
+              className={styles.moment}
+              data-shown={moment === index + 1 ? '' : undefined}
+              src={`${cultureUnboxedImages}/${photo.file}`}
+              alt=""
+              fill
+              sizes="(max-width: 760px) 89vw, (max-width: 1440px) 41vw, 590px"
+            />
+          ))}
+        </div>
+        <span className={styles.leaves} aria-hidden="true">
+          {[0, ...cultureMoments.map((_, index) => index + 1)].map((view) => (
+            <i key={view} data-current={moment === view ? '' : undefined} />
+          ))}
+        </span>
+        <span aria-hidden="true"><ArrowUpRight size={19} /></span>
+      </a>
+      <figcaption>
+        {moment ? cultureMoments[moment - 1].caption : 'Introducing performers at Woodhouse Community Centre'}
+        {' '}· <time dateTime={cultureUnboxed.date}>12 December 2026</time>
+      </figcaption>
+    </figure>
+  )
+}
+
+export function PortfolioOpening({
+  onListen,
+}: {
+  /** Plays the first performance video on the page. */
+  onListen: (event: MouseEvent<HTMLAnchorElement>) => void
+}) {
   const posterViewerRef = useRef<PosterViewerHandle>(null)
 
   // Both poster links stay real links, so a modifier click still opens the image itself.
@@ -161,7 +210,7 @@ export function PortfolioOpening({
           </p>
           <div className={styles.actions}>
             <a href="#practice">Selected work <ArrowDown size={16} aria-hidden="true" /></a>
-            <a className={styles.link} href="#videos" aria-haspopup="dialog" onClick={onListen}>
+            <a className={styles.link} href="#videos" tabIndex={0} aria-haspopup="dialog" onClick={onListen}>
               <Play size={11} fill="currentColor" aria-hidden="true" /> Hear the guzheng
             </a>
           </div>
@@ -196,13 +245,13 @@ export function PortfolioOpening({
           <figure data-reveal="visual">
             <a href={steppeReportUrl} className={styles.cover} aria-label="Read the report on Echoes of the Steppe">
               <div data-wash="tall">
-              <Image
-                src="/images/timeline/echoes-of-the-steppe-2026.jpg"
-                alt="Lijun introducing a piece of music beside a projection of galloping horses."
-                width={3072}
-                height={4096}
-                sizes="(max-width: 760px) 98vw, (max-width: 1440px) 39vw, 560px"
-              />
+                <Image
+                  src="/images/timeline/echoes-of-the-steppe-2026.jpg"
+                  alt="Lijun introducing a piece of music beside a projection of galloping horses."
+                  width={3072}
+                  height={4096}
+                  sizes="(max-width: 760px) 98vw, (max-width: 1440px) 39vw, 560px"
+                />
               </div>
               <span aria-hidden="true"><ArrowUpRight size={19} /></span>
             </a>
@@ -233,47 +282,7 @@ export function PortfolioOpening({
           </div>
         </article>
         <article className={styles.feature}>
-          <figure data-reveal="visual">
-            <a
-              href={cultureUnboxed.storyHref}
-              className={`${styles.cover} ${styles.moments}`}
-              onPointerMove={leafThrough}
-              onPointerLeave={() => setMoment(0)}
-              onClick={(event) => carryPhotoAcross(event, event.currentTarget)}
-              aria-label="Explore the Culture Unboxed photo essay"
-            >
-              <div data-wash="wide">
-              <Image
-                src={`${cultureUnboxedImages}/conversation.webp`}
-                alt="Lijun Zhang, microphone in hand, introducing two performers on stage at Culture Unboxed."
-                width={1440}
-                height={1080}
-                sizes="(max-width: 760px) 89vw, (max-width: 1440px) 41vw, 590px"
-              />
-              {cultureMoments.map((photo, index) => (
-                <Image
-                  key={photo.file}
-                  className={styles.moment}
-                  data-shown={moment === index + 1 ? '' : undefined}
-                  src={`${cultureUnboxedImages}/${photo.file}`}
-                  alt=""
-                  fill
-                  sizes="(max-width: 760px) 89vw, (max-width: 1440px) 41vw, 590px"
-                />
-              ))}
-              </div>
-              <span className={styles.leaves} aria-hidden="true">
-                {[0, ...cultureMoments.map((_, index) => index + 1)].map((view) => (
-                  <i key={view} data-current={moment === view ? '' : undefined} />
-                ))}
-              </span>
-              <span aria-hidden="true"><ArrowUpRight size={19} /></span>
-            </a>
-            <figcaption>
-              {moment ? cultureMoments[moment - 1].caption : 'Introducing performers at Woodhouse Community Centre'}
-              {' '}· <time dateTime={cultureUnboxed.date}>12 December 2026</time>
-            </figcaption>
-          </figure>
+          <CultureCover />
           <div className={styles.copy} data-reveal="copy">
             <Roles
               roles={[
@@ -355,13 +364,13 @@ export function PortfolioOpening({
               <a className={styles.link} href={researchReportUrl}>
                 Read my report <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-              <a className={styles.link} href={researchPoster.src} aria-haspopup="dialog" onClick={openPoster}>
+              <a className={styles.link} href={researchPoster.src} tabIndex={0} aria-haspopup="dialog" onClick={openPoster}>
                 View the poster <Maximize2 size={14} aria-hidden="true" />
               </a>
             </div>
           </div>
           <figure className={styles.poster} data-reveal="visual">
-            <a href={researchReportUrl} className={styles.posterMount} aria-label="Read the Sonic Belonging report">
+            <a href={researchReportUrl} className={styles.posterMount}>
               <span className={styles.posterSheet}>
                 <Image
                   src={researchPoster.src}

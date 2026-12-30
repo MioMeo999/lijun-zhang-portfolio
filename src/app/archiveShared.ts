@@ -131,18 +131,19 @@ export const MEMOIR_MODAL_SIZES = '(max-width: 800px) 84vw, (max-width: 1400px) 
 
 // A photograph asked for as the pointer arrives is in the cache by the time it is
 // shown. The same srcset and sizes the <img> will use make the request match.
-const preloaded = new Map<string, HTMLImageElement>()
+const preloaded = new Set<string>()
 
-export function preloadPhoto(src: string, sizes: string) {
-  const key = `${sizes} ${src}`
+export function preloadMemoirImage(src: string) {
+  const sizes = MEMOIR_MODAL_SIZES
+  const key = `${src} ${window.innerWidth} ${window.devicePixelRatio}`
   if (preloaded.has(key)) return
 
   const { props } = getImageProps({ src, alt: '', fill: true, sizes })
   const image = new window.Image()
-  if (props.srcSet) image.srcset = props.srcSet
+  image.fetchPriority = 'low'
+  image.onerror = () => preloaded.delete(key)
   image.sizes = sizes
+  if (props.srcSet) image.srcset = props.srcSet
   image.src = props.src
-  preloaded.set(key, image)
+  preloaded.add(key)
 }
-
-export const preloadMemoirImage = (src: string) => preloadPhoto(src, MEMOIR_MODAL_SIZES)

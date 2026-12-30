@@ -4,6 +4,8 @@ import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useRef, use
 import { createPortal } from 'react-dom'
 import Image, { getImageProps } from 'next/image'
 import { X } from 'lucide-react'
+import { readDurationMs } from './motionUtils'
+import { lockPageScroll } from './pageScrollLock'
 import styles from './page.module.css'
 
 const socialLinks = [
@@ -29,12 +31,6 @@ const QR_MODAL_SIZE = 420
 // Used only if the `--qr-exit` token can't be read.
 const QR_EXIT_FALLBACK_MS = 260
 
-function readDurationMs(value: string, fallback: number) {
-  const match = value.trim().match(/^([\d.]+)(ms|s)$/)
-  if (!match) return fallback
-  return parseFloat(match[1]) * (match[2] === 's' ? 1000 : 1)
-}
-
 // The enlarged code is a different optimised URL from the 92px thumbnail, so
 // without a head start it is still downloading while the dialog fades in and
 // shows as an empty white square. Requesting it early, with the same srcset
@@ -57,7 +53,6 @@ export function ContactQrCodes() {
   const [open, setOpen] = useState<{ id: string; root: Element } | null>(null)
   const [isClosing, setIsClosing] = useState(false)
   const [isTileReleased, setIsTileReleased] = useState(false)
-  const listRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -122,38 +117,12 @@ export function ContactQrCodes() {
 
   useEffect(() => () => window.clearTimeout(closeTimerRef.current), [])
 
-  // Fetch the enlarged codes once the section is close to scrolling into view.
-  useEffect(() => {
-    const list = listRef.current
-    if (!list || !('IntersectionObserver' in window)) return
-
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return
-      socialLinks.forEach((social) => preloadModalImage(social.qrCode))
-      observer.disconnect()
-    }, { rootMargin: '600px 0px' })
-
-    observer.observe(list)
-    return () => observer.disconnect()
-  }, [])
-
   const isOpen = open !== null
 
   useEffect(() => {
     if (!isOpen) return
 
-    const { body, documentElement } = document
-    const previousOverflow = body.style.overflow
-    const previousPaddingRight = body.style.paddingRight
-
-    // Hiding the scrollbar widens the viewport, which would slide the whole page
-    // sideways behind the dialog. Pad the body by the same amount to hold it still.
-    const scrollbarWidth = window.innerWidth - documentElement.clientWidth
-    if (scrollbarWidth > 0) {
-      const currentPadding = parseFloat(window.getComputedStyle(body).paddingRight) || 0
-      body.style.paddingRight = `${currentPadding + scrollbarWidth}px`
-    }
-    body.style.overflow = 'hidden'
+    const unlock = lockPageScroll()
     closeButtonRef.current?.focus({ preventScroll: true })
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -169,30 +138,19 @@ export function ContactQrCodes() {
     window.addEventListener('keydown', handleKeyDown)
 
     return () => {
-      const scrollY = window.scrollY
-      body.style.overflow = previousOverflow
-      body.style.paddingRight = previousPaddingRight
       window.removeEventListener('keydown', handleKeyDown)
-
-      // Releasing the lock re-flows the page in two passes (scrollbar back, then
-      // padding gone), and each is a hair shorter or taller than the last. Scrolled
-      // to the very bottom — where the contact section sits — the browser clamps to
-      // the shorter pass and never restores it, so the page hops. Settle the layout
-      // and put the position back; no frame is painted in between. `instant`
-      // because the page itself scrolls smoothly.
-      void body.offsetHeight
-      if (window.scrollY !== scrollY) window.scrollTo({ top: scrollY, behavior: 'instant' })
+      unlock()
     }
   }, [isOpen, closeQr])
 
   return (
     <>
-      <div className={styles.qrList} ref={listRef}>
+      <div className={styles.qrList}>
         {socialLinks.map((social) => (
           <a
             href={`#qr-${social.id}`}
             key={social.id}
-            aria-label={`Enlarge ${social.name} QR code`}
+            tabIndex={0}
             aria-haspopup="dialog"
             aria-expanded={open?.id === social.id}
             data-held={open?.id === social.id && !isTileReleased ? '' : undefined}
@@ -206,13 +164,13 @@ export function ContactQrCodes() {
             <span className={styles.qrImage}>
               <Image
                 src={social.qrCode}
-                alt={`${social.name} QR code`}
+                alt=""
                 width={92}
                 height={92}
               />
             </span>
             <span>{social.name}</span>
-            <small>Enlarge</small>
+            <small>Enlarge<span className={styles.srOnly}> QR code</span></small>
           </a>
         ))}
       </div>
@@ -228,6 +186,7 @@ export function ContactQrCodes() {
           <button
             type="button"
             className={styles.mediaBackdrop}
+            tabIndex={-1}
             onClick={closeQr}
             aria-label="Close QR code"
           />
