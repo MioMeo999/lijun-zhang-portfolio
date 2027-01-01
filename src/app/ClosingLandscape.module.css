@@ -4,6 +4,8 @@
   overflow: clip;
   inset: 0;
   pointer-events: none;
+  /* Every beating wing follows the scroll, which the rest of the page needn't pay for. */
+  content-visibility: auto;
 }
 
 /* Placed by the moon, whose disc (--d across) lies 564 to 1036 across the painting and 264 to 736 down it. */

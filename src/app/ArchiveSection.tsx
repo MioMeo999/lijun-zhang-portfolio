@@ -1,6 +1,6 @@
 'use client'
 
-import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, Columns3, List } from 'lucide-react'
 import { type ArchiveEngagement, engagementArchive } from '@/data/portfolioEngagements'
@@ -229,10 +229,9 @@ export function ArchiveSection() {
             const entries = sorted.filter((item) => item.date.startsWith(year))
             if (!entries.length) return null
             return (
-              <section key={year} className={styles.year} aria-labelledby={`year-${year}`}>
-                <h3 id={`year-${year}`}>{year}</h3>
-                <ol>
-                  {entries.map((item) => {
+              <IndexYear key={`${year} ${filter}`} year={year} entries={entries}>
+                {(look) => (
+                  entries.map((item) => {
                     const details = (
                       <>
                         <time dateTime={item.date}>{dayMonth.format(new Date(item.date))}</time>
@@ -246,7 +245,12 @@ export function ArchiveSection() {
                       </>
                     )
                     return (
-                      <li key={item.id} data-kind={mainKind(item)}>
+                      <li
+                        key={item.id}
+                        data-kind={mainKind(item)}
+                        onPointerEnter={(event) => { if (event.pointerType === 'mouse') look(item) }}
+                        onFocus={() => look(item)}
+                      >
                         {item.storyHref ? (
                           <a href={item.storyHref} tabIndex={0}>{details}</a>
                         ) : (
@@ -256,9 +260,9 @@ export function ArchiveSection() {
                         )}
                       </li>
                     )
-                  })}
-                </ol>
-              </section>
+                  })
+                )}
+              </IndexYear>
             )
           })}
         </div>
@@ -403,5 +407,46 @@ function ArchiveCard({
         </button>
       )}
     </article>
+  )
+}
+
+/**
+ * One year of the index. Beside the list stands the photograph of whichever entry is
+ * pointed at, so a line of text can be recognised before it is opened.
+ */
+function IndexYear({
+  year,
+  entries,
+  children,
+}: {
+  year: string
+  entries: ArchiveEngagement[]
+  children: (look: (item: ArchiveEngagement) => void) => ReactNode
+}) {
+  const [{ now, previous }, setGlance] = useState<{ now: ArchiveEngagement; previous?: ArchiveEngagement }>({ now: entries[0] })
+  const look = (item: ArchiveEngagement) => (
+    setGlance((last) => (last.now.id === item.id ? last : { now: item, previous: last.now }))
+  )
+
+  return (
+    <section className={styles.year} aria-labelledby={`year-${year}`}>
+      <div className={styles.margin}>
+        <h3 id={`year-${year}`}>{year}</h3>
+        <div className={styles.glance} data-wash="leaf" aria-hidden="true">
+          {[previous, now].map((item) => item && (
+            <Image
+              key={item.id}
+              src={item.images[0]}
+              alt=""
+              fill
+              sizes="240px"
+              data-arriving={previous && item === now ? '' : undefined}
+              style={{ objectPosition: photoPosition(item) }}
+            />
+          ))}
+        </div>
+      </div>
+      <ol>{children(look)}</ol>
+    </section>
   )
 }

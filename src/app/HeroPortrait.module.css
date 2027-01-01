@@ -205,9 +205,10 @@
   }
 }
 
+/* Starts half there, so a slow phone is never left looking at bare paper. */
 @keyframes arrive {
   from {
-    opacity: 0;
+    opacity: .5;
     translate: 0 var(--rise);
   }
   to {

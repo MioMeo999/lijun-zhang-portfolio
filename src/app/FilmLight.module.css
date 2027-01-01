@@ -1,0 +1,23 @@
+.light {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+.light[data-on] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .light {
+    transition: opacity 1.15s ease;
+  }
+
+  @starting-style {
+    .light[data-on] {
+      opacity: 0;
+    }
+  }
+}

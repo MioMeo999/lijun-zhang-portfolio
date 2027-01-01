@@ -118,8 +118,8 @@ export const pressItems: PressItem[] = [
   {
     id: 'china-daily',
     name: 'China Daily',
-    logoUrl: '/images/press/china-daily-mark.png',
-    logoWidth: 190,
+    logoUrl: '/images/press/china-daily-wordmark.png',
+    logoWidth: 197,
     image: {
       src: '/images/timeline/vision-china-london-2026.jpg',
       alt: 'Guzheng, erhu and violin performers on stage at Vision China in London, beneath the event screen and China Daily signage.',

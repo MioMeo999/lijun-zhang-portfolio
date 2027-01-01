@@ -272,7 +272,7 @@ export function ArchiveStrings({
               aria-pressed={filter === id}
               onClick={() => choose(filter === id ? 'all' : id)}
             >
-              <svg viewBox="0 0 14 15" aria-hidden="true"><path d="M7 .5c.7 5.600 2.700 10.600 6.500 14H9.700C8.300 12.200 7.400 9.800 7 7.200c-.4 2.600-1.300 5-2.700 7.300H.5C4.300 11.100 6.300 6.100 7 .5Z" /></svg>
+              <svg viewBox="0 0 14 15" aria-hidden="true"><path d="M5.6.5h2.8c0 3 .4 4.700 1.900 6.700 1.500 1.900 2.200 3.200 2.200 4.900 0 1 .3 1.700.8 2.400H9c.3-2.400-.5-4.300-2-5.900-1.500 1.600-2.300 3.500-2 5.900H.7c.5-.7.8-1.400.8-2.400 0-1.700.7-3 2.200-4.900C5.200 5.200 5.600 3.500 5.600.5Z" /></svg>
               {name} <small>{items.filter(holds).length}</small>
             </button>
           ))}

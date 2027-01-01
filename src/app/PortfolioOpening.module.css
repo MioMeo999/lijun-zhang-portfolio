@@ -505,10 +505,15 @@ a.link:focus-visible {
     animation: arrive var(--enter) var(--ease-out) both;
   }
 
-  .intro h1 { animation-delay: var(--step); }
+  /* The name is there from the first frame, however slow the phone, and only settles. */
+  .intro h1 { animation: settle var(--enter) var(--ease-out) var(--step) both; }
   .roles { animation-delay: calc(2 * var(--step)); }
   .statement { animation-delay: calc(4 * var(--step)); }
   .intro .actions { animation-delay: calc(5 * var(--step)); }
+}
+
+@keyframes settle {
+  from { translate: 0 var(--rise); }
 }
 
 @keyframes arrive {
@@ -723,7 +728,7 @@ a.link:focus-visible {
 
   .feature img {
     aspect-ratio: 6 / 5;
-    object-position: 50% 52%;
+    object-position: 50% 67%;
   }
 
   .research .copy > .actions {

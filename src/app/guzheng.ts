@@ -35,6 +35,8 @@ type Layout = {
   /** Where the tail's and the head's own origins fall. Without a head the strings run off the page. */
   tail: Point
   head?: Point
+  /** How large the bridges are drawn, where they would crowd one another. */
+  bridges?: number
   /** Where the first and last bridges stand. */
   from: number
   to: number
@@ -43,7 +45,7 @@ type Layout = {
 const LAYOUTS = {
   wide: { width: 1440, height: 336, scale: 1, tail: [0, 0], head: [0, 0], from: 300, to: 1058 },
   medium: { width: 900, height: 290, scale: .853, tail: [-25, 4], head: [-328, 4], from: 206, to: 616 },
-  narrow: { width: 390, height: 214, scale: .63, tail: [-40, 0], from: 108, to: 352 },
+  narrow: { width: 390, height: 214, scale: .63, tail: [-40, 0], bridges: .88, from: 104, to: 356 },
 } satisfies Record<string, Layout>
 
 export type StageSize = keyof typeof LAYOUTS
@@ -61,7 +63,7 @@ const write = (points: Point[]) => points.map((point) => point.map(round).join('
 
 export type Stage = ReturnType<typeof makeStage>
 
-function makeStage({ width, height, scale, tail, head, from, to }: Layout) {
+function makeStage({ width, height, scale, tail, head, bridges = 1, from, to }: Layout) {
   const place = (origin: Point, x: number, t: number, z: number): Point => [
     origin[0] + scale * (x - LEAN * t),
     origin[1] + scale * (96 + (DEPTH / 2) * t - .86 * z),
@@ -73,7 +75,7 @@ function makeStage({ width, height, scale, tail, head, from, to }: Layout) {
     // The gaps close a little towards the treble, as they do on the instrument.
     const foot: Point = [mix(from, to, t * (1.12 - .12 * t)), tail[1] + scale * (96 + (DEPTH / 2) * t)]
     const start = place(tail, tailEdge(t) - NUT * slope, t, crown(t) + 9)
-    const size = bridgeSize(t)
+    const size = bridgeSize(t) * bridges
     return {
       foot,
       /** Its bridge, against the one that was drawn. */

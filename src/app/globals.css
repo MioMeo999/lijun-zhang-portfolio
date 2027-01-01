@@ -141,6 +141,11 @@ select {
   font: inherit;
 }
 
+/* A picture that has gone to be looked at elsewhere (VideoModal) leaves its frame empty. */
+[data-away] {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

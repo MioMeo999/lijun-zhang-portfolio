@@ -40,8 +40,11 @@ export function useDialogMotion<T>() {
     closeButtonRef.current?.focus({ preventScroll: true })
   }, [])
 
-  /** Changes what an open dialog shows, leaving focus where it is. */
-  const swap = useCallback((value: T) => setItem(value), [])
+  /** Changes what an open dialog shows, leaving focus where it is; focus can be handed back elsewhere. */
+  const swap = useCallback((value: T, returnTo?: HTMLElement | null) => {
+    if (returnTo) triggerRef.current = returnTo
+    setItem(value)
+  }, [])
 
   const close = useCallback(() => {
     if (closeTimerRef.current !== undefined) return

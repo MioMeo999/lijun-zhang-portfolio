@@ -60,8 +60,8 @@ export function ClosingLandscape() {
           ))}
         </svg>
       </div>
-      <Image className={styles.far} src={far} alt="" sizes="(max-width: 800px) 950px, 100vw" />
-      <Image className={styles.near} src={near} alt="" sizes="(max-width: 800px) 950px, 100vw" />
+      <Image className={styles.far} src={far} alt="" sizes="(max-width: 800px) 640px, 100vw" />
+      <Image className={styles.near} src={near} alt="" sizes="(max-width: 800px) 640px, 100vw" />
     </div>
   )
 }

@@ -1,0 +1,41 @@
+/*
+ * One film's picture, as a reel that can be drawn over the last. The reel is twice as
+ * tall as the picture and its picture sits in the middle, which leaves room above and
+ * below for a soft, slightly slanting edge. See filmMotion.ts.
+ */
+.reel {
+  display: block;
+  position: absolute;
+  inset: -50% 0;
+}
+
+.film {
+  display: block;
+  position: absolute;
+  inset: 25% 0;
+}
+
+.reel[data-arriving] {
+  mask: linear-gradient(176deg, transparent 6%, rgba(0, 0, 0, .14) 10%, rgba(0, 0, 0, .8) 19%, #000 23%, #000 77%, rgba(0, 0, 0, .8) 81%, rgba(0, 0, 0, .14) 90%, transparent 94%);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.reel[data-arriving] > .film {
+  will-change: transform;
+}
+
+/* Lamplight travelling along that edge. */
+.light {
+  display: block;
+  position: absolute;
+  z-index: 50;
+  inset: -50% 0;
+  background: linear-gradient(176deg, transparent 3%, rgba(255, 226, 172, .16) 10%, rgba(255, 236, 200, .5) 16%, rgba(255, 226, 172, .14) 23%, transparent 31%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.light[data-falling] {
+  background: linear-gradient(356deg, transparent 3%, rgba(255, 226, 172, .16) 10%, rgba(255, 236, 200, .5) 16%, rgba(255, 226, 172, .14) 23%, transparent 31%);
+}

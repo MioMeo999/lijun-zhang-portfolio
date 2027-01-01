@@ -1,0 +1,315 @@
+/*
+ * The player: the film alone in a darkened room, with its title and the way on to the
+ * next one set in the dark round it. --dialog-exit is also read by useDialogMotion to
+ * time the unmount, and matches CLOSE in VideoModal.tsx.
+ */
+.room {
+  --dialog-exit: 520ms;
+  --gold: #cfad70;
+  display: grid;
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: clamp(14px, 3vw, 44px);
+  color: #f4efe6;
+}
+
+/* The lights go down with the film's journey, and come up with its return. */
+.dark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: radial-gradient(90% 80% at 50% 46%, rgba(17, 27, 37, .955), rgba(7, 11, 16, .985));
+  padding: 0;
+  cursor: pointer;
+  transition: opacity .68s cubic-bezier(.3, .1, .3, 1);
+}
+
+.player {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 100%);
+  max-width: calc((100dvh - 150px) * 16 / 9);
+  transition:
+    opacity var(--dialog-enter) var(--dialog-ease-enter),
+    transform var(--dialog-enter) var(--dialog-ease-enter);
+}
+
+.player[data-listed] {
+  max-width: calc((100dvh - 212px) * 16 / 9);
+}
+
+.player[data-carried] {
+  transition: none;
+}
+
+.lamp {
+  position: absolute;
+  z-index: -1;
+  inset: -16% -22%;
+  opacity: .5;
+  pointer-events: none;
+  transition: opacity .9s ease .12s;
+}
+
+.head,
+.foot {
+  display: flex;
+  align-items: center;
+  transition: opacity .5s ease .34s, translate .6s var(--ease-out) .34s;
+}
+
+.head {
+  min-height: 62px;
+  gap: 16px;
+}
+
+.head > span {
+  margin-right: auto;
+  padding-block: 10px;
+  font: 300 clamp(1.3rem, 2vw, 1.75rem)/1.15 var(--font-display), Georgia, serif;
+  letter-spacing: -.005em;
+  text-wrap: balance;
+}
+
+.head > a {
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: rgba(244, 239, 230, .78);
+  font: 400 .8125rem/1 var(--font-body), Arial, sans-serif;
+  transition: color var(--hover) ease;
+}
+
+.head > a:hover {
+  color: #e8c98d;
+}
+
+.head > button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  margin-right: -11px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  transition: background var(--quick) ease, color var(--quick) ease;
+}
+
+.head > button:hover {
+  background: rgba(244, 239, 230, .1);
+  color: #e8c98d;
+}
+
+.screen {
+  position: relative;
+  background: #0b1219;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 42%, transparent), 0 40px 90px -20px rgba(0, 0, 0, .7);
+}
+
+/* Carried as one finished picture, rather than drawn again at every size on the way. */
+.player[data-carried] .screen {
+  will-change: transform;
+}
+
+.screen[data-film] {
+  aspect-ratio: 16 / 9;
+}
+
+.window {
+  display: block;
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
+}
+
+.window img {
+  object-fit: cover;
+}
+
+.window iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+.window iframe[data-ready] {
+  opacity: 1;
+  transition-duration: .7s;
+}
+
+.screen video {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 150px);
+  background: #000;
+}
+
+.foot {
+  min-height: 62px;
+  gap: 4px;
+  color: rgba(244, 239, 230, .74);
+  font: 400 1.0625rem/1.2 var(--font-display), Georgia, serif;
+}
+
+.foot > span {
+  flex: none;
+}
+
+.foot button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #f4efe6;
+  cursor: pointer;
+  font: 400 1.1875rem/1.15 var(--font-display), Georgia, serif;
+  text-align: right;
+  transition: color var(--hover) ease, opacity var(--hover) ease;
+}
+
+.foot button:last-child {
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 20px;
+}
+
+.foot button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot small {
+  flex: none;
+  color: rgba(244, 239, 230, .7);
+  font: 400 .8125rem/1 var(--font-body), Arial, sans-serif;
+}
+
+.foot svg {
+  flex: none;
+  transition: translate var(--hover-slow) var(--ease-out);
+}
+
+.foot button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.foot button:first-child[aria-disabled='true'] {
+  opacity: .35;
+}
+
+.foot button:not([aria-disabled='true']):hover {
+  color: #e8c98d;
+}
+
+.foot button:not([aria-disabled='true']):hover svg {
+  translate: 4px 0;
+}
+
+.foot button:first-child:not([aria-disabled='true']):hover svg {
+  translate: -4px 0;
+}
+
+:is(.head, .foot) :is(a, button):focus-visible {
+  outline: 2px solid #e8c98d;
+  outline-offset: 2px;
+}
+
+.room[data-closing] .dark {
+  opacity: 0;
+  transition: opacity var(--dialog-exit) cubic-bezier(.45, 0, .4, 1);
+}
+
+.room[data-closing] .player:not([data-carried]) {
+  opacity: 0;
+  transform: translateY(var(--dialog-drift));
+  transition-duration: 300ms;
+  transition-timing-function: var(--dialog-ease-exit);
+}
+
+/* The film's own still goes home; YouTube's frame is gone before it gets there. */
+.room[data-closing] iframe {
+  visibility: hidden;
+  transition: opacity .2s ease, visibility 0s .2s;
+}
+
+.room[data-closing] :is(.head, .foot) {
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+
+.room[data-closing] .lamp {
+  opacity: 0;
+  transition: opacity .36s ease;
+}
+
+@starting-style {
+  .dark,
+  .lamp,
+  .player:not([data-carried]) {
+    opacity: 0;
+  }
+
+  .player:not([data-carried]) {
+    transform: translateY(var(--dialog-drift));
+  }
+
+  .head,
+  .foot {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .head > span {
+    animation: title .7s var(--ease-out);
+  }
+}
+
+@keyframes title {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .room * {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .room {
+    padding: 12px 16px;
+  }
+
+  .head {
+    gap: 10px;
+  }
+
+  .lamp {
+    inset: -24% -16px;
+  }
+}

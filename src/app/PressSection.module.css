@@ -575,6 +575,12 @@
     grid-template-rows: var(--upper) 34px auto;
   }
 
+  /* The sheet is as long as the page being read, not as the longest in the book. */
+  .page:not([data-active]) {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
   .picture {
     height: 100%;
     align-content: center;

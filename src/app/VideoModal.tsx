@@ -1,10 +1,13 @@
 'use client'
 
-import { type MouseEvent, type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, type MouseEvent, type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { FilmLight } from './FilmLight'
+import { drawOver, laidOver } from './filmMotion'
 import { useDialogMotion } from './useDialogMotion'
-import styles from './page.module.css'
+import reelStyles from './Reel.module.css'
+import styles from './VideoModal.module.css'
 
 export type PlayableVideo = {
   title: string
@@ -24,20 +27,46 @@ export const youtubeUrl = (id: string) => `https://www.youtube.com/watch?v=${id}
 export const isPlainClick = (event: MouseEvent) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
-/** The picture a film was chosen from: its own thumbnail or, failing that, the stage's. */
-const pictureOf = (trigger: HTMLElement | null) =>
-  [trigger, trigger?.closest('[data-films]')]
-    .flatMap((place) => Array.from(place?.querySelectorAll<HTMLElement>('[data-still]') ?? []))
-    .find((picture) => {
-      const { width, top, bottom } = picture.getBoundingClientRect()
-      return width > 0 && bottom > 0 && top < window.innerHeight
-    })
+/** The film's own line in the programme. */
+const rowOf = (film: PlayableVideo) => film.youtubeId
+  ? document.querySelector<HTMLElement>(`[data-films] [data-film="${film.youtubeId}"]`)
+  : null
 
-// Like the archive dialog, this owns its own state so opening it doesn't
-// re-render the page, and it leaves the same way it arrives. Nothing is requested
-// from YouTube's player until someone asks to watch. The player grows out of the
-// picture that was chosen and goes back into it, and that picture stays in the
-// frame until the film is ready to cover it.
+/** The picture a film comes out of and goes back into: its thumbnail or, where it has none, the stage. */
+const pictureOf = (film: PlayableVideo, trigger: HTMLElement | null) => {
+  const row = rowOf(film)
+  const places = [trigger, row, row?.closest('[data-films]')?.querySelector('[data-stage]')]
+  for (const place of places) {
+    const picture = place?.matches('[data-still]') ? place : place?.querySelector('[data-still]')
+    if (!(picture instanceof HTMLElement)) continue
+    const { width, top, bottom } = picture.getBoundingClientRect()
+    if (width === 0) continue
+    // The nearest picture that is laid out at all; if it is off the screen, there is none.
+    return bottom > 0 && top < window.innerHeight ? picture : null
+  }
+  return null
+}
+
+const command = (frame: HTMLIFrameElement | null | undefined, func: string) =>
+  frame?.contentWindow?.postMessage(
+    JSON.stringify({ event: 'command', func, args: '' }),
+    'https://www.youtube-nocookie.com',
+  )
+
+const OPEN: KeyframeAnimationOptions = { duration: 720, easing: 'cubic-bezier(.36, .02, .08, 1)' }
+const CLOSE: KeyframeAnimationOptions = { duration: 520, easing: 'cubic-bezier(.44, .02, .12, 1)', fill: 'forwards' }
+
+type Showing = { id: number; film: PlayableVideo; rising: boolean }
+
+/*
+ * The film itself leaves the page: its picture lifts out of the stage while the lights
+ * go down, and only once it has arrived do the words round it appear. Closing is the
+ * same thing backwards, into the place of whichever film was watched last. One picture
+ * is ever in one place, so the page keeps its frame empty meanwhile.
+ *
+ * Like the archive dialog, this owns its own state so opening it doesn't re-render the
+ * page. Nothing is requested from YouTube until someone asks to watch.
+ */
 export function VideoModal({
   ref,
   playlist,
@@ -52,21 +81,24 @@ export function VideoModal({
   const { item, isClosing, open, swap, close, dialogRef, closeButtonRef, onCloseStartRef } =
     useDialogMotion<PlayableVideo>()
   const videoRef = useRef<HTMLVideoElement>(null)
-  const frameRef = useRef<HTMLIFrameElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const mediaRef = useRef<HTMLDivElement>(null)
+  const lightRef = useRef<HTMLSpanElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
-  const openedRef = useRef<PlayableVideo | null>(null)
-  const [ready, setReady] = useState<PlayableVideo>()
+  const awayRef = useRef<HTMLElement | null>(null)
+  const countRef = useRef(0)
+  // The film being shown is the last; any before it are still on their way out.
+  const [reels, setReels] = useState<Showing[]>([])
+  // YouTube's frame is heavy, so it is only asked for when nothing is moving.
+  const [settled, setSettled] = useState(0)
+  const [ready, setReady] = useState(0)
+  const shown = reels.at(-1)
 
   // Sound shouldn't linger through the exit.
   useEffect(() => {
     onCloseStartRef.current = () => {
       videoRef.current?.pause()
-      frameRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
-        'https://www.youtube-nocookie.com',
-      )
+      mediaRef.current?.querySelectorAll('iframe').forEach((frame) => command(frame, 'pauseVideo'))
     }
     return () => {
       onCloseStartRef.current = undefined
@@ -74,76 +106,138 @@ export function VideoModal({
   }, [onCloseStartRef])
 
   useImperativeHandle(ref, () => ({
-    open: (video, trigger) => {
+    open: (film, trigger) => {
       triggerRef.current = trigger
-      openedRef.current = video
-      setReady(undefined)
-      open(video, trigger)
+      const id = ++countRef.current
+      setReels([{ id, film, rising: true }])
+      open(film, trigger)
     },
   }), [open])
 
+  // The picture's journey there and back.
+  const isOpen = item !== null
+  const openedId = reels[0]?.id
+  const filmRef = useRef<PlayableVideo | null>(null)
+  useLayoutEffect(() => {
+    filmRef.current = item
+  }, [item])
   useLayoutEffect(() => {
     const panel = panelRef.current
     const media = mediaRef.current
-    const picture = pictureOf(triggerRef.current)
-    if (!item || !panel || !media || !picture) return
-    // Going on to another film changes the picture, not the player's place.
-    if (!isClosing && openedRef.current !== item) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const film = filmRef.current
+    if (!isOpen || !panel || !media || !film) return
+    const id = countRef.current
+    const arrived = () => { if (countRef.current === id) setSettled(id) }
+    const picture = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? null
+      : pictureOf(film, triggerRef.current)
 
-    // Where the player lies in the picture's place, measured without its own transform.
-    const from = picture.getBoundingClientRect()
-    const x = from.left - panel.offsetLeft - media.offsetLeft
-    const y = from.top - panel.offsetTop - media.offsetTop
-    const inPicture = {
-      transform: `translate(${x}px, ${y}px) scale(${from.width / media.offsetWidth})`,
-      transformOrigin: `${media.offsetLeft}px ${media.offsetTop}px`,
+    // Turned round half way, it goes back from where it is.
+    const journey = media.getAnimations()
+    const midway = journey.length ? getComputedStyle(media).transform : 'none'
+    journey.forEach((animation) => animation.cancel())
+    panel.toggleAttribute('data-carried', picture !== null)
+    awayRef.current?.removeAttribute('data-away')
+    awayRef.current = picture
+    if (!picture) {
+      if (isClosing) return
+      const timer = window.setTimeout(arrived, 360)
+      return () => window.clearTimeout(timer)
     }
-    const inPlace = { transform: 'none', transformOrigin: inPicture.transformOrigin }
-    const travel = panel.animate(
-      isClosing ? [inPlace, inPicture] : [inPicture, inPlace],
-      isClosing
-        ? { duration: 300, easing: 'cubic-bezier(.4, 0, .4, 1)', fill: 'forwards' }
-        : { duration: 560, easing: 'cubic-bezier(.32, .02, .1, 1)' },
+
+    picture.setAttribute('data-away', isClosing ? 'returning' : '')
+    const inPicture = laidOver(media, picture)
+    const inPlace = { transform: midway, ...(inPicture.clipPath ? { clipPath: 'inset(0px 0px)' } : {}) }
+    const travel = media.animate(
+      isClosing ? [inPlace, inPicture] : [midway === 'none' ? inPicture : inPlace, { ...inPlace, transform: 'none' }],
+      isClosing ? CLOSE : OPEN,
     )
-    return () => travel.cancel()
-  }, [item, isClosing])
+    travel.onfinish = isClosing ? () => picture.removeAttribute('data-away') : arrived
+  }, [isOpen, isClosing, dialogRef])
+
+  // However it ends, no picture is left out of its frame.
+  useEffect(() => {
+    if (!isOpen) return
+    return () => awayRef.current?.removeAttribute('data-away')
+  }, [isOpen])
+
+  // Going on to another film: it is drawn over the last once its picture is there.
+  const shownId = shown?.id
+  useLayoutEffect(() => {
+    if (shownId === undefined || shownId === openedId) return
+    const media = mediaRef.current
+    const arriving = media?.querySelector<HTMLElement>(`[data-reel="${shownId}"]`)
+    if (!media || !arriving) return
+    const leaving = arriving.previousElementSibling
+    arriving.style.visibility = 'hidden'
+    let current = true
+    void Promise.race([
+      arriving.querySelector('img')?.decode().catch(() => {}),
+      new Promise((resolve) => window.setTimeout(resolve, 900)),
+    ]).then(() => {
+      if (!current) return
+      arriving.style.visibility = ''
+      return drawOver({
+        arriving,
+        leaving: leaving instanceof HTMLElement && leaving.dataset.reel ? leaving : null,
+        light: lightRef.current,
+        rising: arriving.dataset.rising !== undefined,
+      })
+    }).then(() => {
+      if (!current) return
+      setReels((all) => all.slice(Math.max(0, all.findIndex((reel) => reel.id === shownId))))
+      setSettled(shownId)
+    }).catch(() => {})
+    return () => {
+      current = false
+      arriving.style.visibility = ''
+    }
+    // openedId changes when the films behind are cleared away, which is not a new arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownId])
 
   if (!item) return null
 
   const place = playlist.indexOf(item)
-  const next = place < 0 ? undefined : playlist[place + 1]
-  const goOn = () => {
-    if (!next || isClosing) return
-    swap(next)
-    onShow(place + 1)
+  const [previous, next] = place < 0 ? [] : [playlist[place - 1], playlist[place + 1]]
+  const goTo = (index: number) => {
+    const film = playlist[index]
+    if (!film || isClosing) return
+    mediaRef.current?.querySelectorAll('iframe').forEach((frame) => command(frame, 'pauseVideo'))
+    // Someone who came from the programme goes back to the film they watched last.
+    const row = triggerRef.current?.closest('[data-films]') ? rowOf(film) : null
+    if (row) triggerRef.current = row
+    const id = ++countRef.current
+    setReels((all) => [...all, { id, film, rising: index > place }])
+    swap(film, row)
+    onShow(index)
   }
 
   return (
     <div
       ref={dialogRef}
-      className={`${styles.pressVideoModal} ${isClosing ? styles.pressVideoModalClosing : ''}`}
+      className={styles.room}
+      data-closing={isClosing ? '' : undefined}
       role="dialog"
       aria-modal="true"
       aria-labelledby="video-title"
     >
       <button
         type="button"
-        className={styles.pressVideoBackdrop}
+        className={styles.dark}
         onClick={close}
         tabIndex={-1}
         aria-label="Close video"
       />
-      <div ref={panelRef} className={styles.pressVideoPanel} data-listed={place < 0 ? undefined : ''}>
+      <div ref={panelRef} className={styles.player} data-listed={place < 0 ? undefined : ''}>
         {/* The film lights the room it is shown in, as it does on the page. */}
-        {item.poster && (
-          <Image key={item.poster} className={styles.playerGlow} src={item.poster} alt="" fill sizes="64px" loading="eager" />
-        )}
-        <div className={styles.pressVideoHead}>
-          <span id="video-title">{item.title}</span>
+        <span className={styles.lamp} aria-hidden="true">
+          {reels.map(({ id, film }) => <FilmLight key={id} film={film.youtubeId} on={id === shownId} />)}
+        </span>
+        <div className={styles.head}>
+          <span id="video-title" key={item.title}>{item.title}</span>
           {item.youtubeId && (
             <a
-              className={styles.videoSource}
               href={youtubeUrl(item.youtubeId)}
               target="_blank"
               rel="noopener noreferrer"
@@ -156,35 +250,47 @@ export function VideoModal({
             <X size={20} />
           </button>
         </div>
-        <div ref={mediaRef} className={styles.videoFrame}>
-        {item.youtubeId && item.poster && (
-          <Image src={item.poster} alt="" fill sizes="(max-width: 1050px) 92vw, 58vw" loading="eager" />
-        )}
-        {item.youtubeId ? (
-          <iframe
-            key={item.youtubeId}
-            ref={frameRef}
-            data-ready={ready === item ? '' : undefined}
-            onLoad={() => setReady(item)}
-            src={`https://www.youtube-nocookie.com/embed/${item.youtubeId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1`}
-            title={item.title}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        ) : (
-          <video ref={videoRef} autoPlay controls playsInline poster={item.poster}>
-            <source src={item.src} />
-          </video>
-        )}
+        <div ref={mediaRef} className={styles.screen} data-film={item.youtubeId ? '' : undefined}>
+          {item.youtubeId ? (
+            <span className={styles.window}>
+              {reels.map(({ id, film, rising }) => (
+                <span key={id} className={reelStyles.reel} data-reel={id} data-rising={rising ? '' : undefined}>
+                  <span className={reelStyles.film}>
+                    {film.poster && (
+                      <Image src={film.poster} alt="" fill sizes="(max-width: 1050px) 92vw, 58vw" loading="eager" />
+                    )}
+                    {(settled === id || ready === id) && (
+                      <iframe
+                        data-ready={ready === id && !isClosing ? '' : undefined}
+                        onLoad={() => setReady(id)}
+                        src={`https://www.youtube-nocookie.com/embed/${film.youtubeId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1`}
+                        title={film.title}
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
+                    )}
+                  </span>
+                </span>
+              ))}
+              <span ref={lightRef} className={reelStyles.light} aria-hidden="true" />
+            </span>
+          ) : (
+            <video ref={videoRef} autoPlay controls playsInline poster={item.poster}>
+              <source src={item.src} />
+            </video>
+          )}
         </div>
         {place >= 0 && (
-          <div className={styles.playerFoot}>
+          <div className={styles.foot}>
+            {/* aria-disabled rather than disabled, so reaching either end doesn't drop the focus. */}
+            <button type="button" onClick={() => goTo(place - 1)} aria-disabled={!previous} aria-label={previous ? `Previous film: ${previous.title}` : 'This is the first film'}>
+              <ArrowLeft size={16} aria-hidden="true" />
+            </button>
             <span aria-live="polite">{place + 1} / {playlist.length}</span>
-            {/* aria-disabled rather than disabled, so reaching the last film doesn't drop the focus. */}
-            <button type="button" onClick={goOn} aria-disabled={!next}>
+            <button type="button" onClick={() => goTo(place + 1)} aria-disabled={!next}>
               {next
-                ? <><small>Next</small> <span>{next.title}</span> <ArrowRight size={16} aria-hidden="true" /></>
+                ? <Fragment key={next.title}><small>Next</small> <span>{next.title}</span> <ArrowRight size={16} aria-hidden="true" /></Fragment>
                 : <small>The last film</small>}
             </button>
           </div>
